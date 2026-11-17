@@ -3,7 +3,7 @@
  * Utilise sharp (déjà présent avec Astro). Lancer : node scripts/generate-og.mjs
  */
 import sharp from 'sharp';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 

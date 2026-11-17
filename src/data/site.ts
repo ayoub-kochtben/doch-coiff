@@ -10,6 +10,8 @@
  * ==========================================================================
  */
 
+import type { ImageMetadata } from 'astro';
+
 // --- Photos importées (traitées et optimisées par Astro) -------------------
 import facade from '../assets/photos/salon/facade.webp';
 import interieur from '../assets/photos/salon/interieur-coiffeurs.webp';
@@ -119,11 +121,18 @@ export function whatsappServiceUrl(serviceName: string, price: string): string {
 // pour mettre en évidence le jour courant sur la page contact.
 // ===========================================================================
 
-export const hours = [
+export type HourEntry = {
+  days: string;
+  time: string;
+  jsDays: number[];
+  closed?: boolean;
+};
+
+export const hours: HourEntry[] = [
   { days: 'Lundi – Vendredi', time: '09:00 – 20:00', jsDays: [1, 2, 3, 4, 5] }, // ⚠️ À REMPLACER
   { days: 'Samedi', time: '09:00 – 20:00', jsDays: [6] }, // ⚠️ À REMPLACER
   { days: 'Dimanche', time: 'Fermé', jsDays: [0], closed: true }, // ⚠️ À REMPLACER
-] as const;
+];
 
 /** Texte court des horaires pour les données structurées (schema.org) */
 export const openingHoursSchema = [
@@ -305,7 +314,7 @@ export type TeamMember = {
   name: string;
   role: string;
   bio: string;
-  photo?: string;
+  photo?: ImageMetadata;
   /** Initiales affichées en silhouette quand il n'y a pas de photo */
   initials?: string;
 };
@@ -401,7 +410,7 @@ export const featuredServices = services.filter((s) => s.featured).slice(0, 3);
 // ===========================================================================
 
 export type GalleryItem = {
-  src: string; // Import Vite (Image)
+  src: ImageMetadata; // Import Vite (Image)
   alt: string;
   category: 'salon' | 'coupes' | 'barbe'; // ⚠️ ajustez librement
 };
