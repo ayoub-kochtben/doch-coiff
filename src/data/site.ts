@@ -16,13 +16,11 @@ import type { ImageMetadata } from 'astro';
 import facade from '../assets/photos/salon/facade.webp';
 import interieur from '../assets/photos/salon/interieur-coiffeurs.webp';
 import coupeDreadlocks from '../assets/photos/salon/coupe-dreadlocks.webp';
-import ahmedPlage from '../assets/photos/owner/ahmed-plage.webp';
 
 export const images = {
   facade,
   interieur,
   coupeDreadlocks,
-  ahmedPlage,
 } as const;
 
 // ===========================================================================
@@ -53,7 +51,6 @@ export const ui = {
   skipToContent: 'Aller au contenu',
   openMenu: 'Ouvrir le menu',
   closeMenu: 'Fermer le menu',
-  whatsappAria: 'Discuter sur WhatsApp',
   mainNavAria: 'Navigation principale',
 } as const;
 
@@ -304,18 +301,8 @@ export const videoTour = {
 export const home = {
   heroKicker: 'Salon de coiffure pour hommes · Ksour Essef',
   heroTitle: "Bienvenue chez Doch Coiff",
-  heroText:
-    "Coupes précises, dégradés nets et barbe soignée, dans une ambiance détendue au cœur de Ksour Essef. Sans rendez-vous ou réservé en un message.",
-  heroPrimaryCta: 'Réserver sur WhatsApp',
+  heroPrimaryCta: 'Prendre rendez-vous',
   heroSecondaryCta: 'Voir les services',
-  aboutKicker: 'Le salon',
-  aboutTitle: "Une affaire de famille, portée par Ahmed",
-  aboutText: [
-    "Doch Coiff, c'est d'abord l'histoire d'Ahmed Dochmen, amoureux du métier depuis toujours. Après des années passées à perfectionner son geste, il ouvre son propre salon à Ksour Essef avec une idée simple : offrir une coupe soignée, dans un lieu propre et accueillant, à un prix juste.",
-    "Ici, pas de chaîne ni de machine à clients : chacun repart avec une coupe qui lui ressemble et l'envie de revenir.",
-  ],
-  ctaTitle: 'Prêt pour une nouvelle coupe ?',
-  ctaText: 'Réservez votre créneau en un message, ou passez directement au salon.',
 } as const;
 
 // ===========================================================================

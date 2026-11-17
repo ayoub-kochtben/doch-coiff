@@ -4,7 +4,7 @@
  * Navigation complète dès 1024 px, menu hamburger en dessous.
  */
 import logoRond from '../assets/logo/logo-rond-A.svg';
-import { navLinks, bookCta, ui, whatsappUrl, site } from '../data/site';
+import { navLinks, bookCta, ui, site } from '../data/site';
 import Button from './Button.astro';
 
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -111,16 +111,8 @@ const isActive = (href: string) =>
         ))
       }
     </ul>
-    <div class="mt-4 flex flex-col gap-3">
+    <div class="mt-4">
       <Button href="/contact" class="w-full">{bookCta}</Button>
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="rounded-sm border border-or/50 px-7 py-3.5 text-center text-sm font-semibold uppercase tracking-widest text-or"
-      >
-        WhatsApp
-      </a>
     </div>
   </div>
 </header>

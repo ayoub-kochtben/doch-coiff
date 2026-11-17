@@ -5,15 +5,12 @@ import Base from '../layouts/Base.astro';
 import Zigzag from '../components/Zigzag.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Button from '../components/Button.astro';
-import Icon from '../components/Icon.astro';
 import logoRond from '../assets/logo/logo-rond-A.svg';
 import {
   site,
   home,
   images,
   videoTour,
-  whatsappUrl,
-  contact,
 } from '../data/site';
 ---
 
@@ -57,59 +54,11 @@ import {
           {home.heroTitle}
         </h1>
         <p class="mt-5 font-display text-2xl italic text-or">{site.slogan}</p>
-        <p class="mt-6 max-w-xl text-base leading-relaxed text-ivoire/70 sm:text-lg">
-          {home.heroText}
-        </p>
         <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-          <Button href={whatsappUrl} class="w-full sm:w-auto">
+          <Button href="/contact" class="w-full sm:w-auto">
             {home.heroPrimaryCta}
           </Button>
           <Button href="/services" variant="outline" class="w-full sm:w-auto">{home.heroSecondaryCta}</Button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <Zigzag class="mx-auto h-5 w-72 text-or" />
-
-  <!-- ==================== LE SALON / AHMED ==================== -->
-  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-labelledby="about-title">
-    <div class="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
-      <!-- Collage photo : portrait d'Ahmed + façade -->
-      <div class="reveal grid grid-cols-5 gap-6">
-        <div class="col-span-3">
-          <Image
-            src={images.ahmedPlage}
-            alt="Ahmed Dochmen, propriétaire de Doch Coiff"
-            width={520}
-            class="h-auto w-full rounded-sm"
-            loading="lazy"
-          />
-        </div>
-        <div class="col-span-2 self-end">
-          <Image
-            src={images.facade}
-            alt="Façade du salon Doch Coiff à Ksour Essef"
-            width={340}
-            class="h-auto w-full rounded-sm"
-            loading="lazy"
-          />
-        </div>
-      </div>
-
-      <div class="reveal">
-        <SectionHeading
-          kicker={home.aboutKicker}
-          title={home.aboutTitle}
-          align="left"
-        />
-        {
-          home.aboutText.map((paragraph) => (
-            <p class="mt-6 leading-relaxed text-ivoire/70">{paragraph}</p>
-          ))
-        }
-        <div class="mt-9 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-          <Button href={whatsappUrl} class="w-full sm:w-auto">Réserver</Button>
         </div>
       </div>
     </div>
@@ -140,6 +89,13 @@ import {
             aria-label="Courte visite vidéo du salon Doch Coiff"
           ></video>
         </div>
+        <Image
+          src={images.facade}
+          alt="Façade du salon Doch Coiff à Ksour Essef"
+          width={340}
+          class="mt-6 h-auto w-full rounded-sm border border-or/15"
+          loading="lazy"
+        />
       </div>
 
       <div class="reveal">
@@ -156,22 +112,7 @@ import {
     </div>
   </section>
 
-  <Zigzag class="mx-auto h-5 w-72 text-or" />
-
-  <!-- ==================== APPEL À L'ACTION FINAL ==================== -->
-  <section class="mx-auto max-w-7xl px-6 py-24 text-center lg:px-10" aria-labelledby="cta-title">
-    <h2 id="cta-title" class="reveal mx-auto max-w-3xl text-4xl leading-tight text-ivoire lg:text-5xl">
-      {home.ctaTitle}
-    </h2>
-    <p class="reveal mx-auto mt-6 max-w-2xl text-lg text-ivoire/70">{home.ctaText}</p>
-    <div class="reveal mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center sm:gap-4">
-      <Button href={whatsappUrl} class="w-full sm:w-auto">{home.heroPrimaryCta}</Button>
-      <Button href={`tel:+${contact.phoneIntl}`} variant="outline" class="w-full sm:w-auto">
-        <Icon name="phone" class="h-4 w-4" />
-        {contact.phoneDisplay}
-      </Button>
-    </div>
-  </section>
+  <Zigzag class="mx-auto h-5 w-72 pb-20 text-or" />
 </Base>
 
 <style>
