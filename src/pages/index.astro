@@ -1,0 +1,263 @@
+---
+// Page d'accueil
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Zigzag from '../components/Zigzag.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import ReviewStars from '../components/ReviewStars.astro';
+import {
+  site,
+  home,
+  images,
+  features,
+  featuredServices,
+  reviews,
+  averageRating,
+  videoTour,
+  currency,
+  whatsappUrl,
+  contact,
+  pages,
+} from '../data/site';
+
+const avg = averageRating();
+const latestReviews = reviews.slice(0, 3);
+---
+
+<Base title={`${site.name} · ${site.slogan}`} description={site.description}>
+  <!-- ==================== HERO ==================== -->
+  <section
+    class="relative overflow-hidden"
+    aria-labelledby="hero-title"
+  >
+    <div
+      class="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-or/10 blur-3xl"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-24 pt-36 lg:grid-cols-2 lg:gap-20 lg:px-10 lg:pt-44">
+      <!-- Texte -->
+      <div>
+        <p class="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-or">
+          {home.heroKicker}
+        </p>
+        <h1 id="hero-title" class="text-5xl leading-[1.05] text-ivoire lg:text-6xl xl:text-7xl">
+          {home.heroTitle}
+        </h1>
+        <p class="mt-5 font-display text-2xl italic text-or">{site.slogan}</p>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-ivoire/70">
+          {home.heroText}
+        </p>
+        <div class="mt-10 flex flex-wrap gap-4">
+          <Button href={whatsappUrl}>
+            {home.heroPrimaryCta}
+          </Button>
+          <Button href="/services" variant="outline">{home.heroSecondaryCta}</Button>
+        </div>
+      </div>
+
+      <!-- Photo portrait dans un cadre à décalage doré (image au-dessus de la ligne de flottaison) -->
+      <div class="relative mx-auto w-full max-w-md lg:ml-auto lg:mr-0">
+        <div
+          class="absolute -right-4 -top-4 h-full w-full rounded-sm border border-or/60"
+          aria-hidden="true"
+        >
+        </div>
+        <Image
+          src={images.coupeDreadlocks}
+          alt="Coupe dégradée avec locks réalisée chez Doch Coiff"
+          width={620}
+          class="relative z-10 h-auto w-full rounded-sm"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <Zigzag class="mx-auto h-5 w-72 text-or" />
+
+  <!-- ==================== ATOUTS ==================== -->
+  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-label="Nos atouts">
+    <ul class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        features.map((feature) => (
+          <li class="reveal text-center lg:text-left">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-or/40 text-or lg:mx-0">
+              <Icon name={feature.icon} class="h-6 w-6" />
+            </div>
+            <h2 class="mt-5 text-lg text-ivoire">{feature.title}</h2>
+            <p class="mt-2 text-sm leading-relaxed text-ivoire/65">{feature.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Zigzag class="mx-auto h-5 w-72 text-or" />
+
+  <!-- ==================== LE SALON / AHMED ==================== -->
+  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-labelledby="about-title">
+    <div class="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <!-- Collage photo : portrait d'Ahmed + façade -->
+      <div class="reveal grid grid-cols-5 gap-6">
+        <div class="col-span-3">
+          <Image
+            src={images.ahmedPlage}
+            alt="Ahmed Dochmen, propriétaire de Doch Coiff"
+            width={520}
+            class="h-auto w-full rounded-sm"
+            loading="lazy"
+          />
+        </div>
+        <div class="col-span-2 self-end">
+          <Image
+            src={images.facade}
+            alt="Façade du salon Doch Coiff à Ksour Essef"
+            width={340}
+            class="h-auto w-full rounded-sm"
+            loading="lazy"
+          />
+        </div>
+      </div>
+
+      <div class="reveal">
+        <SectionHeading
+          kicker={home.aboutKicker}
+          title={home.aboutTitle}
+          align="left"
+        />
+        {
+          home.aboutText.map((paragraph) => (
+            <p class="mt-6 leading-relaxed text-ivoire/70">{paragraph}</p>
+          ))
+        }
+        <div class="mt-9 flex flex-wrap gap-4">
+          <Button href="/equipe" variant="outline">Rencontrer l'équipe</Button>
+          <Button href={whatsappUrl}>Réserver</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Zigzag class="mx-auto h-5 w-72 text-or" />
+
+  <!-- ==================== SERVICES VEDETTES ==================== -->
+  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-labelledby="services-title">
+    <SectionHeading
+      kicker={home.servicesKicker}
+      title={home.servicesTitle}
+      lead="Les prestations les plus demandées du salon. Tous les tarifs sont indicatifs et confirmables sur place."
+    />
+    <ul class="mt-14 grid gap-8 md:grid-cols-3">
+      {
+        featuredServices.map((service) => (
+          <li class="reveal">
+            <article class="flex h-full flex-col rounded-sm border border-or/15 bg-anthracite p-8 transition-colors duration-300 hover:border-or/50">
+              <div class="flex items-baseline justify-between gap-4">
+                <h3 class="font-display text-xl text-ivoire">{service.name}</h3>
+                <p class="font-display text-2xl text-or">
+                  {service.price}
+                  <span class="text-sm">{currency}</span>
+                </p>
+              </div>
+              <p class="mt-4 flex-1 text-sm leading-relaxed text-ivoire/65">{service.description}</p>
+              <p class="mt-6 flex items-center gap-2 text-xs uppercase tracking-widest text-ivoire/45">
+                <Icon name="clock" class="h-4 w-4 text-or" />
+                {service.duration}
+              </p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="reveal mt-12 text-center">
+      <Button href="/services" variant="outline">{home.servicesCta}</Button>
+    </div>
+  </section>
+
+  <Zigzag class="mx-auto h-5 w-72 text-or" />
+
+  <!-- ==================== VISITE DU SALON ==================== -->
+  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-labelledby="visit-title">
+    <div class="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <!-- Vidéo verticale dans un cadre élégant (basse résolution : jamais plein écran) -->
+      <div class="reveal mx-auto w-full max-w-[340px]">
+        <div class="relative">
+          <div
+            class="absolute -left-4 -top-4 h-full w-full rounded-sm border border-or/60"
+            aria-hidden="true"
+          >
+          </div>
+          <video
+            class="relative z-10 block aspect-[576/700] w-full rounded-sm object-cover"
+            src={videoTour.src}
+            poster={videoTour.poster}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-label="Courte visite vidéo du salon Doch Coiff"
+          ></video>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <SectionHeading
+          kicker="En images"
+          title={videoTour.title}
+          lead={videoTour.text}
+          align="left"
+        />
+        <div class="mt-9">
+          <Button href="/galerie" variant="outline">Voir la galerie</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Zigzag class="mx-auto h-5 w-72 text-or" />
+
+  <!-- ==================== APERÇU DES AVIS ==================== -->
+  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-labelledby="reviews-title">
+    <SectionHeading kicker={home.reviewsKicker} title={home.reviewsTitle} />
+    <p class="reveal mt-8 flex items-center justify-center gap-3">
+      <ReviewStars rating={avg} class="h-5 w-5" />
+      <span class="text-lg font-semibold text-ivoire">{avg.toLocaleString('fr-FR')}</span>
+      <span class="text-ivoire/50">/ 5 · {reviews.length} avis</span>
+    </p>
+    <ul class="mt-12 grid gap-8 md:grid-cols-3">
+      {
+        latestReviews.map((review) => (
+          <li class="reveal">
+            <TestimonialCard review={review} />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="reveal mt-12 text-center">
+      <Button href="/avis" variant="outline">{home.reviewsCta}</Button>
+    </div>
+  </section>
+
+  <Zigzag class="mx-auto h-5 w-72 text-or" />
+
+  <!-- ==================== APPEL À L'ACTION FINAL ==================== -->
+  <section class="mx-auto max-w-7xl px-6 py-24 text-center lg:px-10" aria-labelledby="cta-title">
+    <h2 id="cta-title" class="reveal mx-auto max-w-3xl text-4xl leading-tight text-ivoire lg:text-5xl">
+      {home.ctaTitle}
+    </h2>
+    <p class="reveal mx-auto mt-6 max-w-2xl text-lg text-ivoire/70">{home.ctaText}</p>
+    <div class="reveal mt-10 flex flex-wrap justify-center gap-4">
+      <Button href={whatsappUrl}>{home.heroPrimaryCta}</Button>
+      <Button href={`tel:+${contact.phoneIntl}`} variant="outline">
+        <Icon name="phone" class="h-4 w-4" />
+        {contact.phoneDisplay}
+      </Button>
+    </div>
+  </section>
+</Base>

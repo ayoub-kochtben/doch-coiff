@@ -1,0 +1,102 @@
+---
+/** Pied de page 4 colonnes : à propos, horaires, contact, réseaux sociaux. */
+import logoClair from '../assets/logo/logo-clair.svg';
+import { site, contact, address, hours, socials, footer, navLinks } from '../data/site';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-or/20 bg-[#0a0a0a]">
+  <div class="mx-auto max-w-7xl px-6 py-16 lg:px-10">
+    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
+      <!-- À propos -->
+      <div>
+        <img src={logoClair.src} alt="Doch Coiff" width="162" height="44" class="h-11 w-auto" loading="lazy" />
+        <p class="mt-5 text-sm leading-relaxed text-ivoire/65">{footer.about}</p>
+      </div>
+
+      <!-- Horaires -->
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-[0.25em] text-or">Horaires</h2>
+        <ul class="mt-5 space-y-3 text-sm text-ivoire/75">
+          {
+            hours.map((h) => (
+              <li class="flex items-center justify-between gap-4">
+                <span>{h.days}</span>
+                <span class:list={[h.closed && 'text-ivoire/45']}>{h.time}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-[0.25em] text-or">Contact</h2>
+        <ul class="mt-5 space-y-3 text-sm text-ivoire/75">
+          <li class="flex items-start gap-3">
+            <Icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-or" />
+            <span>{address.full}<br /><span class="text-ivoire/45">{address.plusCode}</span></span>
+          </li>
+          <li class="flex items-center gap-3">
+            <Icon name="phone" class="h-4 w-4 shrink-0 text-or" />
+            <a href={`tel:+${contact.phoneIntl}`} class="transition-colors hover:text-or">
+              {contact.phoneDisplay}
+            </a>
+          </li>
+          <li class="flex items-center gap-3">
+            <Icon name="mail" class="h-4 w-4 shrink-0 text-or" />
+            <a href={`mailto:${contact.email}`} class="break-all transition-colors hover:text-or">
+              {contact.email}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Réseaux sociaux -->
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-[0.25em] text-or">Suivez-nous</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          {
+            socials.map((s) => (
+              <li>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group inline-flex items-center gap-3 text-ivoire/75 transition-colors hover:text-or"
+                >
+                  <Icon name={s.icon} class="h-4 w-4 text-or" />
+                  {s.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-or/15">
+    <div
+      class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-ivoire/45 md:flex-row lg:px-10"
+    >
+      <p>© {year} {site.name} — {footer.rights}</p>
+      <ul class="flex items-center gap-5">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a href={link.href} class="transition-colors hover:text-or">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="/mentions-legales" class="transition-colors hover:text-or">Mentions légales</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</footer>

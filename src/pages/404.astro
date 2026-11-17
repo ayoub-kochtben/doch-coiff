@@ -1,0 +1,19 @@
+---
+// Page 404 — page introuvable.
+import Base from '../layouts/Base.astro';
+import Zigzag from '../components/Zigzag.astro';
+import Button from '../components/Button.astro';
+import { pages } from '../data/site';
+---
+
+<Base title={pages.notFound.title} description={pages.notFound.description}>
+  <section class="mx-auto flex max-w-7xl flex-col items-center px-6 pb-32 pt-48 text-center lg:px-10">
+    <p class="font-display text-8xl text-or lg:text-9xl" aria-hidden="true">404</p>
+    <h1 class="mt-6 text-3xl text-ivoire lg:text-4xl">{pages.notFound.title}</h1>
+    <p class="mt-5 max-w-xl text-lg leading-relaxed text-ivoire/70">{pages.notFound.text}</p>
+    <Zigzag class="mt-10 h-5 w-64 text-or" />
+    <div class="mt-10">
+      <Button href="/">{pages.notFound.cta}</Button>
+    </div>
+  </section>
+</Base>

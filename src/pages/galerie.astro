@@ -1,0 +1,208 @@
+---
+// Page Galerie — masonry CSS + filtres (JS vanilla) + lightbox maison accessible.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Zigzag from '../components/Zigzag.astro';
+import { gallery, pages } from '../data/site';
+
+const categoryLabels: Record<string, string> = {
+  all: 'Tout',
+  salon: 'Le salon',
+  coupes: 'Coupes',
+  barbe: 'Barbe',
+};
+
+// Catégories réellement présentes dans la galerie
+const usedCategories = [...new Set(gallery.map((item) => item.category))];
+const filters = ['all', ...usedCategories];
+---
+
+<Base title={pages.galerie.title} description={pages.galerie.description}>
+  <section class="mx-auto max-w-7xl px-6 pt-40 lg:px-10" aria-labelledby="galerie-title">
+    <SectionHeading
+      kicker="Réalisations & salon"
+      title={pages.galerie.title}
+      lead="Un aperçu du résultat avant de venir s'installer dans le fauteuil."
+    />
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 pb-24 pt-14 lg:px-10" aria-label="Photos du salon">
+    <!-- Filtres -->
+    <div class="reveal flex flex-wrap justify-center gap-3" role="group" aria-label="Filtrer la galerie">
+      {
+        filters.map((cat) => (
+          <button
+            type="button"
+            class="filter-btn rounded-sm border border-or/50 px-5 py-2 text-xs font-semibold uppercase tracking-widest transition-colors duration-200"
+            data-filter={cat}
+            aria-pressed={cat === 'all' ? 'true' : 'false'}
+          >
+            {categoryLabels[cat] ?? cat}
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Masonry -->
+    <ul id="gallery-grid" class="mt-12 columns-1 gap-6 sm:columns-2 lg:columns-3">
+      {
+        gallery.map((item, index) => (
+          <li class="gallery-item mb-6 break-inside-avoid" data-category={item.category}>
+            <button
+              type="button"
+              class="lightbox-trigger group block w-full overflow-hidden rounded-sm border border-or/15 transition-colors duration-300 hover:border-or/50"
+              data-index={index}
+              aria-label={`Agrandir : ${item.alt}`}
+            >
+              <Image
+                src={item.src}
+                alt={item.alt}
+                width={640}
+                class="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Zigzag class="mx-auto h-5 w-72 pb-20 text-or" />
+
+  <!-- ==================== LIGHTBOX ==================== -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-[90] hidden items-center justify-center bg-noir/95 p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visionneuse d'images"
+  >
+    <button
+      id="lightbox-close"
+      type="button"
+      class="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-sm border border-or/50 text-or transition-colors hover:bg-or hover:text-noir"
+      aria-label="Fermer la visionneuse"
+    >
+      <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+    <button
+      id="lightbox-prev"
+      type="button"
+      class="absolute left-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-or/50 text-or transition-colors hover:bg-or hover:text-noir"
+      aria-label="Image précédente"
+    >
+      <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6"></path>
+      </svg>
+    </button>
+    <button
+      id="lightbox-next"
+      type="button"
+      class="absolute right-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-or/50 text-or transition-colors hover:bg-or hover:text-noir"
+      aria-label="Image suivante"
+    >
+      <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6"></path>
+      </svg>
+    </button>
+
+    <figure class="flex max-h-full max-w-3xl flex-col items-center">
+      <img id="lightbox-img" src="" alt="" class="max-h-[80vh] w-auto rounded-sm border border-or/30" />
+      <figcaption id="lightbox-caption" class="mt-4 text-center text-sm text-ivoire/70"></figcaption>
+    </figure>
+  </div>
+</Base>
+
+<script>
+  const grid = document.getElementById('gallery-grid')!;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+  const items = Array.from(grid.querySelectorAll<HTMLLIElement>('.gallery-item'));
+
+  // ----- Filtres -----
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter!;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      // Style de l'état actif
+      buttons.forEach((b) => {
+        const active = b.getAttribute('aria-pressed') === 'true';
+        b.classList.toggle('bg-or', active);
+        b.classList.toggle('text-noir', active);
+      });
+      items.forEach((item) => {
+        const show = filter === 'all' || item.dataset.category === filter;
+        item.classList.toggle('hidden', !show);
+      });
+    });
+  });
+  // État actif initial sur « Tout »
+  buttons[0]?.classList.add('bg-or', 'text-noir');
+
+  // ----- Lightbox -----
+  const lightbox = document.getElementById('lightbox')!;
+  const img = document.getElementById('lightbox-img') as HTMLImageElement;
+  const caption = document.getElementById('lightbox-caption')!;
+  const closeBtn = document.getElementById('lightbox-close')!;
+  const prevBtn = document.getElementById('lightbox-prev')!;
+  const nextBtn = document.getElementById('lightbox-next')!;
+
+  let visibleTriggers: HTMLButtonElement[] = [];
+  let current = 0;
+  let lastFocused: HTMLElement | null = null;
+
+  const visibleItems = () => items.filter((item) => !item.classList.contains('hidden'));
+
+  function show(index: number) {
+    const list = visibleItems();
+    current = ((index % list.length) + list.length) % list.length;
+    const trigger = list[current].querySelector<HTMLButtonElement>('.lightbox-trigger')!;
+    const image = trigger.querySelector('img')!;
+    img.src = image.currentSrc || image.src;
+    img.alt = image.alt;
+    caption.textContent = image.alt;
+  }
+
+  function open(trigger: HTMLButtonElement) {
+    visibleTriggers = visibleItems().map(
+      (item) => item.querySelector<HTMLButtonElement>('.lightbox-trigger')!,
+    );
+    lastFocused = trigger;
+    show(visibleTriggers.indexOf(trigger));
+    lightbox.classList.remove('hidden');
+    lightbox.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+
+  function close() {
+    lightbox.classList.add('hidden');
+    lightbox.classList.remove('flex');
+    document.body.style.overflow = '';
+    lastFocused?.focus();
+  }
+
+  grid.querySelectorAll('.lightbox-trigger').forEach((trigger) => {
+    (trigger as HTMLButtonElement).addEventListener('click', () => open(trigger as HTMLButtonElement));
+  });
+
+  closeBtn.addEventListener('click', close);
+  prevBtn.addEventListener('click', () => show(current - 1));
+  nextBtn.addEventListener('click', () => show(current + 1));
+
+  // Clic à l'extérieur de l'image = fermeture
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) close();
+  });
+
+  // Clavier : Échap ferme, flèches naviguent
+  window.addEventListener('keydown', (e) => {
+    if (lightbox.classList.contains('hidden')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(current - 1);
+    else if (e.key === 'ArrowRight') show(current + 1);
+  });
+</script>

@@ -1,0 +1,22 @@
+---
+/** En-tête de section : surtitre doré + grand titre Playfair. */
+interface Props {
+  kicker?: string;
+  title: string;
+  lead?: string;
+  align?: 'left' | 'center';
+  class?: string;
+}
+
+const { kicker, title, lead, align = 'center', class: className } = Astro.props;
+---
+
+<div class:list={['max-w-3xl', align === 'center' ? 'mx-auto text-center' : '', className]}>
+  {
+    kicker && (
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-or">{kicker}</p>
+    )
+  }
+  <h2 class="text-3xl leading-tight text-ivoire md:text-4xl lg:text-5xl">{title}</h2>
+  {lead && <p class="mt-5 text-base leading-relaxed text-ivoire/70 md:text-lg">{lead}</p>}
+</div>

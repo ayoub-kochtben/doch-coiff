@@ -1,0 +1,55 @@
+---
+/** Données structurées schema.org de type HairSalon, générées depuis site.ts. */
+import { site, contact, address, hours, openingHoursSchema, socials } from '../data/site';
+
+const dayMap: Record<string, string> = {
+  Mo: 'Monday',
+  Tu: 'Tuesday',
+  We: 'Wednesday',
+  Th: 'Thursday',
+  Fr: 'Friday',
+  Sa: 'Saturday',
+  Su: 'Sunday',
+};
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'HairSalon',
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  telephone: `+${contact.phoneIntl}`,
+  email: contact.email,
+  priceRange: site.priceRange,
+  image: new URL('/og-image.png', site.url).toString(),
+  logo: new URL('/favicon-512.png', site.url).toString(),
+  founder: {
+    '@type': 'Person',
+    name: site.owner,
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: address.city,
+    addressRegion: address.region,
+    addressCountry: 'TN',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: address.lat,
+    longitude: address.lng,
+  },
+  hasMap: address.itineraryUrl,
+  openingHoursSpecification: openingHoursSchema.map((rule) => {
+    const [days, times] = rule.split(' ');
+    return {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: days.split('-').map((d) => `https://schema.org/${dayMap[d] ?? d}`),
+      opens: times.split('-')[0],
+      closes: times.split('-')[1],
+    };
+  }),
+  sameAs: socials.map((s) => s.url),
+} as const;
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
