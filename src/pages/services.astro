@@ -30,7 +30,7 @@ const groups = servicesCategories
     />
   </section>
 
-  <section class="mx-auto max-w-5xl px-6 pb-24 pt-16 lg:px-10">
+  <section class="mx-auto max-w-5xl px-6 pb-32 pt-16 lg:px-10">
     {
       groups.map((group, index) => (
         <div class="reveal">
@@ -62,7 +62,7 @@ const groups = servicesCategories
                   href={whatsappServiceUrl(service.name, `${service.price} ${currency}`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="mt-4 inline-flex items-center gap-2 border-b border-or/50 pb-0.5 text-sm font-semibold uppercase tracking-widest text-or transition-colors hover:text-ivoire"
+                  class="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold uppercase tracking-widest text-or underline decoration-or/50 decoration-1 underline-offset-4 transition-colors hover:text-ivoire"
                 >
                   Réserver
                   <Icon name="arrow" class="h-4 w-4" />

@@ -3,7 +3,7 @@
  * DOCH COIFF — Fichier central de contenu
  * ==========================================================================
  * TOUT le contenu éditable du site se trouve ici : textes, coordonnées,
- * horaires, services, équipe, galerie…
+ * horaires, services, galerie…
  * Aucun texte n'est codé en dur dans les composants.
  *
  * Les valeurs entre crochets [ ] sont des exemples à remplacer.
@@ -43,12 +43,10 @@ export const site = {
   url: 'https://doch-coiff.example.com',
   /** Fourchette de prix affichée dans les données structurées */
   priceRange: '8–25 DT',
-  /** Apparition du footer */
-  foundedYear: 2021,
 } as const;
 
 // ===========================================================================
-// 1 bis. TEXTES D'INTERFACE (accessibilité, footer…)
+// 1 bis. TEXTES D'INTERFACE (accessibilité…)
 // ===========================================================================
 
 export const ui = {
@@ -59,26 +57,19 @@ export const ui = {
   mainNavAria: 'Navigation principale',
 } as const;
 
-export const footer = {
-  about: `Salon de coiffure pour hommes au cœur de Ksour Essef. Des coupes précises, une hygiène irréprochable et une ambiance détendue, depuis ${site.foundedYear}.`,
-  rights: 'Tous droits réservés.',
-} as const;
-
 // ===========================================================================
 // 2. COORDONNÉES
-// ⚠️ REMPLACER : téléphone, WhatsApp, e-mail et liens sociaux (valeurs d'exemple)
 // ===========================================================================
 
 export const contact = {
   /** Numéro affiché à l'écran */
-  phoneDisplay: '+216 XX XXX XXX', // ⚠️ À REMPLACER
+  phoneDisplay: '+216 29 064 895',
   /** Numéro international sans "+" ni espaces (liens tel: et wa.me) */
-  phoneIntl: '216XXXXXXXX', // ⚠️ À REMPLACER
-  /** WhatsApp : format international sans "+" (ex. 21698123456) */
-  whatsapp: '216XXXXXXXX', // ⚠️ À REMPLACER
+  phoneIntl: '21629064895',
+  /** WhatsApp : format international sans "+" */
+  whatsapp: '21629064895',
   /** Message pré-rempli du bouton WhatsApp flottant */
   whatsappMessage: 'Bonjour, je souhaite prendre rendez-vous chez Doch Coiff.',
-  email: 'contact@dochcoiff.tn', // ⚠️ À REMPLACER
 } as const;
 
 export const address = {
@@ -87,20 +78,25 @@ export const address = {
   country: 'Tunisie',
   /** Adresse complète en une ligne (footer, contact) */
   full: 'Ksour Essef, Mahdia, Tunisie',
-  plusCode: 'CXCX+352 Ksour Essef',
   lat: 35.42019,
   lng: 10.99794,
   /** Carte Google Maps intégrée */
   mapEmbedUrl:
     'https://www.google.com/maps?q=35.42019,10.99794&output=embed',
+  /** Adresse cliquable : ouvre Google Maps (l'appli sur mobile) */
+  mapUrl:
+    'https://www.google.com/maps/search/?api=1&query=35.42019,10.99794',
   /** Bouton "Itinéraire" */
   itineraryUrl:
-    'https://www.google.com/maps/search/?api=1&query=35.42019,10.99794',
+    'https://www.google.com/maps/dir/?api=1&destination=35.42019,10.99794',
 } as const;
 
 export const socials = [
-  { name: 'Instagram', url: 'https://instagram.com/dochcoiff', icon: 'instagram' }, // ⚠️ À REMPLACER
-  { name: 'Facebook', url: 'https://facebook.com/dochcoiff', icon: 'facebook' }, // ⚠️ À REMPLACER
+  {
+    name: 'Instagram',
+    url: 'https://www.instagram.com/ahmed_dochmen/',
+    icon: 'instagram',
+  },
 ] as const;
 
 /** Lien wa.me pré-rempli (utilisé partout sur le site) */
@@ -116,9 +112,8 @@ export function whatsappServiceUrl(serviceName: string, price: string): string {
 
 // ===========================================================================
 // 3. HORAIRES
-// ⚠️ REMPLACER par les vrais horaires.
 // `jsDays` = jours correspondants (0 = dimanche … 6 = samedi), utilisés
-// pour mettre en évidence le jour courant sur la page contact.
+// pour mettre en évidence le jour courant.
 // ===========================================================================
 
 export type HourEntry = {
@@ -129,15 +124,12 @@ export type HourEntry = {
 };
 
 export const hours: HourEntry[] = [
-  { days: 'Lundi – Vendredi', time: '09:00 – 20:00', jsDays: [1, 2, 3, 4, 5] }, // ⚠️ À REMPLACER
-  { days: 'Samedi', time: '09:00 – 20:00', jsDays: [6] }, // ⚠️ À REMPLACER
-  { days: 'Dimanche', time: 'Fermé', jsDays: [0], closed: true }, // ⚠️ À REMPLACER
+  { days: 'Mardi – Dimanche', time: '09:00 – 22:00', jsDays: [2, 3, 4, 5, 6, 0] },
+  { days: 'Lundi', time: 'Fermé', jsDays: [1], closed: true },
 ];
 
 /** Texte court des horaires pour les données structurées (schema.org) */
-export const openingHoursSchema = [
-  'Mo-Sa 09:00-20:00', // ⚠️ À REMPLACER
-];
+export const openingHoursSchema = ['Tu-Su 09:00-22:00'];
 
 // ===========================================================================
 // 4. NAVIGATION
@@ -147,43 +139,14 @@ export const navLinks = [
   { label: 'Accueil', href: '/' },
   { label: 'Services', href: '/services' },
   { label: 'Galerie', href: '/galerie' },
-  { label: 'Équipe', href: '/equipe' },
   { label: 'Contact', href: '/contact' },
 ] as const;
 
 export const bookCta = 'Prendre rendez-vous';
 
 // ===========================================================================
-// 5. ATOUTS (bandeau de la page d'accueil)
-// ===========================================================================
-
-export const features = [
-  {
-    icon: 'shield',
-    title: 'Hygiène irréprochable',
-    text: 'Outils désinfectés après chaque client, linge propre à chaque coupe.',
-  },
-  {
-    icon: 'whatsapp',
-    title: 'Rendez-vous WhatsApp',
-    text: 'Réservez en un message, sans attendre votre tour au salon.',
-  },
-  {
-    icon: 'scissors',
-    title: 'Coupes tendance',
-    text: 'Dégradés américains, locks, twists : les styles du moment, exécutés avec précision.',
-  },
-  {
-    icon: 'smile',
-    title: 'Ambiance détendue',
-    text: 'Un espace convivial où l’on prend le temps de bien faire.',
-  },
-] as const;
-
-// ===========================================================================
-// 6. SERVICES
+// 5. SERVICES
 // ⚠️ PRIX EN DT DONNÉS À TITRE INDICATIF — à confirmer par le salon.
-// `featured: true` → apparaît dans l'aperçu de la page d'accueil.
 // ===========================================================================
 
 export type Service = {
@@ -192,7 +155,6 @@ export type Service = {
   duration: string;
   price: number;
   description?: string;
-  featured?: boolean;
 };
 
 export const servicesCategories = [
@@ -213,7 +175,6 @@ export const services: Service[] = [
     duration: '30 min',
     price: 15,
     description: 'Coupe classique ou tendance, conseil et finition à la tondeuse.',
-    featured: true,
   },
   {
     name: 'Dégradé (fade)',
@@ -221,7 +182,6 @@ export const services: Service[] = [
     duration: '35 min',
     price: 18,
     description: 'Dégradé américain précis, contours nets à la lame.',
-    featured: true,
   },
   {
     name: 'Coupe enfant',
@@ -236,7 +196,6 @@ export const services: Service[] = [
     duration: '20 min',
     price: 10,
     description: 'Taille et contours de la barbe, serviette chaude sur demande.',
-    featured: true,
   },
   {
     name: 'Locks / twists',
@@ -265,21 +224,18 @@ export const services: Service[] = [
     duration: '50 min',
     price: 25,
     description: 'Le duo complet : coupe sur mesure et barbe soignée.',
-    featured: true,
   },
 ];
 
 // ===========================================================================
-// 6 bis. PAGE CONTACT — formulaire & informations
+// 5 bis. PAGE CONTACT — formulaire & informations
 // ===========================================================================
 
 export const contactForm = {
-  title: 'Demande de rendez-vous',
-  lead: 'Remplissez ce formulaire et nous vous confirmons votre créneau par téléphone ou WhatsApp.',
   nameLabel: 'Nom complet *',
   namePlaceholder: 'Votre nom',
   phoneLabel: 'Téléphone *',
-  phonePlaceholder: 'Ex. 06 12 34 56 78',
+  phonePlaceholder: 'Votre numéro de téléphone',
   serviceLabel: 'Service souhaité *',
   servicePlaceholder: 'Choisir un service…',
   dateLabel: 'Date souhaitée *',
@@ -294,10 +250,6 @@ export const contactForm = {
 } as const;
 
 export const contactInfo = {
-  addressTitle: 'Adresse',
-  phoneTitle: 'Téléphone',
-  hoursTitle: "Horaires d'ouverture",
-  today: "Aujourd'hui",
   call: 'Appeler',
   whatsapp: 'WhatsApp',
   itinerary: 'Itinéraire',
@@ -305,52 +257,9 @@ export const contactInfo = {
 } as const;
 
 // ===========================================================================
-// 7. ÉQUIPE
-// (photo : chemin importé ci-dessus, ou `photo: undefined` → initiales)
-// ===========================================================================
-
-export type TeamMember = {
-  name: string;
-  role: string;
-  bio: string;
-  photo?: ImageMetadata;
-  /** Initiales affichées en silhouette quand il n'y a pas de photo */
-  initials?: string;
-};
-
-export const team: TeamMember[] = [
-  {
-    name: 'Ahmed Dochmen',
-    role: 'Propriétaire · Coiffeur-barbier',
-    bio: "Passionné par la coupe depuis plus de dix ans, Ahmed met un point d'honneur à écouter chaque client avant de sortir les ciseaux. Spécialiste des dégradés et du travail à la lame.",
-    photo: ahmedPlage,
-  },
-  {
-    name: 'Karim B.', // ⚠️ EXEMPLE — à remplacer
-    role: 'Coiffeur',
-    bio: "Specialiste des coupes texturées et des coiffures afro, Karim suit les tendances de près et les adapte à chaque visage.",
-    initials: 'KB',
-  },
-  {
-    name: 'Yassine T.', // ⚠️ EXEMPLE — à remplacer
-    role: 'Barbier',
-    bio: "Main sûre sur le rasoir : taille de barbe, contours et rasage traditionnel à l'ancienne.",
-    initials: 'YT',
-  },
-];
-
-// ===========================================================================
-// 8. SERVICES MIS EN AVANT (aperçu page d'accueil)
-// ===========================================================================
-
-/** Services mis en avant (aperçu page d'accueil) */
-export const featuredServices = services.filter((s) => s.featured).slice(0, 3);
-
-// ===========================================================================
-// 9. GALERIE
+// 6. GALERIE
 // Pour ajouter une photo : importez-la en haut de ce fichier puis ajoutez
-// une entrée avec sa catégorie. Le filtre de la page galerie se met à jour
-// automatiquement.
+// une entrée avec sa catégorie.
 // ===========================================================================
 
 export type GalleryItem = {
@@ -378,7 +287,7 @@ export const gallery: GalleryItem[] = [
 ];
 
 // ===========================================================================
-// 10. SECTION « VISITE DU SALON » (vidéo verticale, sans son)
+// 7. SECTION « VISITE DU SALON » (vidéo verticale, sans son)
 // ===========================================================================
 
 export const videoTour = {
@@ -389,7 +298,7 @@ export const videoTour = {
 } as const;
 
 // ===========================================================================
-// 11. TEXTES DE LA PAGE D'ACCUEIL
+// 8. TEXTES DE LA PAGE D'ACCUEIL
 // ===========================================================================
 
 export const home = {
@@ -405,15 +314,12 @@ export const home = {
     "Doch Coiff, c'est d'abord l'histoire d'Ahmed Dochmen, amoureux du métier depuis toujours. Après des années passées à perfectionner son geste, il ouvre son propre salon à Ksour Essef avec une idée simple : offrir une coupe soignée, dans un lieu propre et accueillant, à un prix juste.",
     "Ici, pas de chaîne ni de machine à clients : chacun repart avec une coupe qui lui ressemble et l'envie de revenir.",
   ],
-  servicesKicker: 'Nos services',
-  servicesTitle: 'Les plus demandés',
-  servicesCta: 'Voir tous les services',
   ctaTitle: 'Prêt pour une nouvelle coupe ?',
   ctaText: 'Réservez votre créneau en un message, ou passez directement au salon.',
 } as const;
 
 // ===========================================================================
-// 12. PAGES SECONDAIRES (titres & descriptions pour le SEO)
+// 9. PAGES SECONDAIRES (titres & descriptions pour le SEO)
 // ===========================================================================
 
 export const pages = {
@@ -425,17 +331,12 @@ export const pages = {
   galerie: {
     title: 'Galerie',
     description:
-      'Photos du salon Doch Coiff à Ksour Essef : réalisations, intérieur et façade. Un aperçu du résultat avant de venir.',
-  },
-  equipe: {
-    title: "L'équipe",
-    description:
-      "Faites connaissance avec l'équipe de Doch Coiff : Ahmed Dochmen et les coiffeurs du salon, leurs spécialités et leur passion du métier.",
+      'Photos du salon Doch Coiff à Ksour Essef : réalisations, intérieur et façade.',
   },
   contact: {
-    title: 'Contact & accès',
+    title: 'Contact',
     description:
-      'Adresse, téléphone, horaires et itinéraire pour trouver Doch Coiff à Ksour Essef (Mahdia). Formulaire de réservation en ligne.',
+      'Réservez votre rendez-vous chez Doch Coiff à Ksour Essef (Mahdia) : formulaire en ligne, téléphone, WhatsApp et itinéraire.',
   },
   mentionsLegales: {
     title: 'Mentions légales',
@@ -450,18 +351,18 @@ export const pages = {
 } as const;
 
 // ===========================================================================
-// 13. MENTIONS LÉGALES — GABARIT À COMPLÉTER
+// 10. MENTIONS LÉGALES — GABARIT À COMPLÉTER
 // ⚠️ À REMPLACER par vos informations réelles avant la mise en ligne.
 // ===========================================================================
 
 export const legal = {
-  lastUpdate: 'Janvier 2025',
+  lastUpdate: 'Novembre 2025',
   sections: [
     {
       title: 'Éditeur du site',
       // ⚠️ À REMPLACER
       content:
-        'Ce site est édité par Ahmed Dochmen, exploitant du salon Doch Coiff, Ksour Essef, Mahdia, Tunisie. Téléphone : +216 XX XXX XXX. E-mail : contact@dochcoiff.tn.',
+        'Ce site est édité par Ahmed Dochmen, exploitant du salon Doch Coiff, Ksour Essef, Mahdia, Tunisie. Téléphone : +216 29 064 895.',
     },
     {
       title: 'Hébergement',
@@ -476,7 +377,7 @@ export const legal = {
     {
       title: 'Données personnelles',
       content:
-        'Les informations transmises via le formulaire de contact (nom, téléphone, e-mail) servent uniquement à traiter votre demande de rendez-vous. Elles sont transmises à travers le service Web3Forms et ne sont ni cédées ni revendues à des tiers. Pour exercer vos droits, contactez-nous par e-mail.',
+        'Les informations transmises via le formulaire de contact (nom, téléphone, service, date souhaitée) servent uniquement à traiter votre demande de rendez-vous. Elles sont transmises à travers le service Web3Forms et ne sont ni cédées ni revendues à des tiers. Pour toute question, contactez-nous par téléphone ou WhatsApp.',
     },
     {
       title: 'Cookies',

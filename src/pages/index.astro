@@ -11,10 +11,7 @@ import {
   site,
   home,
   images,
-  features,
-  featuredServices,
   videoTour,
-  currency,
   whatsappUrl,
   contact,
 } from '../data/site';
@@ -32,28 +29,8 @@ import {
     >
     </div>
     <div class="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-24 pt-36 lg:grid-cols-2 lg:gap-20 lg:px-10 lg:pt-44">
-      <!-- Texte -->
-      <div>
-        <p class="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-or">
-          {home.heroKicker}
-        </p>
-        <h1 id="hero-title" class="text-5xl leading-[1.05] text-ivoire lg:text-6xl xl:text-7xl">
-          {home.heroTitle}
-        </h1>
-        <p class="mt-5 font-display text-2xl italic text-or">{site.slogan}</p>
-        <p class="mt-6 max-w-xl text-lg leading-relaxed text-ivoire/70">
-          {home.heroText}
-        </p>
-        <div class="mt-10 flex flex-wrap gap-4">
-          <Button href={whatsappUrl}>
-            {home.heroPrimaryCta}
-          </Button>
-          <Button href="/services" variant="outline">{home.heroSecondaryCta}</Button>
-        </div>
-      </div>
-
       <!-- Logo rond avec halo doré et flottement lent (image au-dessus de la ligne de flottaison) -->
-      <div class="relative mx-auto flex w-full max-w-[440px] items-center justify-center lg:ml-auto lg:mr-0">
+      <div class="relative mx-auto flex w-full max-w-[260px] items-center justify-center lg:order-2 lg:ml-auto lg:mr-0 lg:max-w-[440px]">
         <!-- Halo doré discret derrière le logo -->
         <div
           class="absolute inset-0 scale-125 rounded-full bg-[radial-gradient(circle_at_center,rgba(212,175,90,0.22)_0%,transparent_65%)] blur-2xl"
@@ -70,26 +47,27 @@ import {
           fetchpriority="high"
         />
       </div>
+
+      <!-- Texte -->
+      <div class="lg:order-1">
+        <p class="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-or">
+          {home.heroKicker}
+        </p>
+        <h1 id="hero-title" class="text-4xl leading-[1.05] text-ivoire sm:text-5xl lg:text-6xl xl:text-7xl">
+          {home.heroTitle}
+        </h1>
+        <p class="mt-5 font-display text-2xl italic text-or">{site.slogan}</p>
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-ivoire/70 sm:text-lg">
+          {home.heroText}
+        </p>
+        <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+          <Button href={whatsappUrl} class="w-full sm:w-auto">
+            {home.heroPrimaryCta}
+          </Button>
+          <Button href="/services" variant="outline" class="w-full sm:w-auto">{home.heroSecondaryCta}</Button>
+        </div>
+      </div>
     </div>
-  </section>
-
-  <Zigzag class="mx-auto h-5 w-72 text-or" />
-
-  <!-- ==================== ATOUTS ==================== -->
-  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-label="Nos atouts">
-    <ul class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-      {
-        features.map((feature) => (
-          <li class="reveal text-center lg:text-left">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-or/40 text-or lg:mx-0">
-              <Icon name={feature.icon} class="h-6 w-6" />
-            </div>
-            <h2 class="mt-5 text-lg text-ivoire">{feature.title}</h2>
-            <p class="mt-2 text-sm leading-relaxed text-ivoire/65">{feature.text}</p>
-          </li>
-        ))
-      }
-    </ul>
   </section>
 
   <Zigzag class="mx-auto h-5 w-72 text-or" />
@@ -130,47 +108,10 @@ import {
             <p class="mt-6 leading-relaxed text-ivoire/70">{paragraph}</p>
           ))
         }
-        <div class="mt-9 flex flex-wrap gap-4">
-          <Button href="/equipe" variant="outline">Rencontrer l'équipe</Button>
-          <Button href={whatsappUrl}>Réserver</Button>
+        <div class="mt-9 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+          <Button href={whatsappUrl} class="w-full sm:w-auto">Réserver</Button>
         </div>
       </div>
-    </div>
-  </section>
-
-  <Zigzag class="mx-auto h-5 w-72 text-or" />
-
-  <!-- ==================== SERVICES VEDETTES ==================== -->
-  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-labelledby="services-title">
-    <SectionHeading
-      kicker={home.servicesKicker}
-      title={home.servicesTitle}
-      lead="Les prestations les plus demandées du salon. Tous les tarifs sont indicatifs et confirmables sur place."
-    />
-    <ul class="mt-14 grid gap-8 md:grid-cols-3">
-      {
-        featuredServices.map((service) => (
-          <li class="reveal">
-            <article class="flex h-full flex-col rounded-sm border border-or/15 bg-anthracite p-8 transition-colors duration-300 hover:border-or/50">
-              <div class="flex items-baseline justify-between gap-4">
-                <h3 class="font-display text-xl text-ivoire">{service.name}</h3>
-                <p class="font-display text-2xl text-or">
-                  {service.price}
-                  <span class="text-sm">{currency}</span>
-                </p>
-              </div>
-              <p class="mt-4 flex-1 text-sm leading-relaxed text-ivoire/65">{service.description}</p>
-              <p class="mt-6 flex items-center gap-2 text-xs uppercase tracking-widest text-ivoire/45">
-                <Icon name="clock" class="h-4 w-4 text-or" />
-                {service.duration}
-              </p>
-            </article>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="reveal mt-12 text-center">
-      <Button href="/services" variant="outline">{home.servicesCta}</Button>
     </div>
   </section>
 
@@ -223,9 +164,9 @@ import {
       {home.ctaTitle}
     </h2>
     <p class="reveal mx-auto mt-6 max-w-2xl text-lg text-ivoire/70">{home.ctaText}</p>
-    <div class="reveal mt-10 flex flex-wrap justify-center gap-4">
-      <Button href={whatsappUrl}>{home.heroPrimaryCta}</Button>
-      <Button href={`tel:+${contact.phoneIntl}`} variant="outline">
+    <div class="reveal mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center sm:gap-4">
+      <Button href={whatsappUrl} class="w-full sm:w-auto">{home.heroPrimaryCta}</Button>
+      <Button href={`tel:+${contact.phoneIntl}`} variant="outline" class="w-full sm:w-auto">
         <Icon name="phone" class="h-4 w-4" />
         {contact.phoneDisplay}
       </Button>

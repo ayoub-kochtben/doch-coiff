@@ -1,54 +1,24 @@
 ---
-// Page Galerie — masonry CSS + filtres (JS vanilla) + lightbox maison accessible.
+// Page Galerie — masonry CSS + lightbox maison accessible (swipe sur mobile).
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import SectionHeading from '../components/SectionHeading.astro';
 import Zigzag from '../components/Zigzag.astro';
 import { gallery, pages } from '../data/site';
-
-const categoryLabels: Record<string, string> = {
-  all: 'Tout',
-  salon: 'Le salon',
-  coupes: 'Coupes',
-  barbe: 'Barbe',
-};
-
-// Catégories réellement présentes dans la galerie
-const usedCategories = [...new Set(gallery.map((item) => item.category))];
-const filters = ['all', ...usedCategories];
 ---
 
 <Base title={pages.galerie.title} description={pages.galerie.description}>
   <section class="mx-auto max-w-7xl px-6 pt-40 lg:px-10" aria-labelledby="galerie-title">
-    <SectionHeading
-      kicker="Réalisations & salon"
-      title={pages.galerie.title}
-      lead="Un aperçu du résultat avant de venir s'installer dans le fauteuil."
-    />
+    <h1 id="galerie-title" class="text-3xl leading-tight text-ivoire md:text-4xl lg:text-5xl">
+      {pages.galerie.title}
+    </h1>
   </section>
 
-  <section class="mx-auto max-w-7xl px-6 pb-24 pt-14 lg:px-10" aria-label="Photos du salon">
-    <!-- Filtres -->
-    <div class="reveal flex flex-wrap justify-center gap-3" role="group" aria-label="Filtrer la galerie">
-      {
-        filters.map((cat) => (
-          <button
-            type="button"
-            class="filter-btn rounded-sm border border-or/50 px-5 py-2 text-xs font-semibold uppercase tracking-widest transition-colors duration-200"
-            data-filter={cat}
-            aria-pressed={cat === 'all' ? 'true' : 'false'}
-          >
-            {categoryLabels[cat] ?? cat}
-          </button>
-        ))
-      }
-    </div>
-
+  <section class="mx-auto max-w-7xl px-6 pb-32 pt-12 lg:px-10" aria-label="Photos du salon">
     <!-- Masonry -->
-    <ul id="gallery-grid" class="mt-12 columns-1 gap-6 sm:columns-2 lg:columns-3">
+    <ul id="gallery-grid" class="columns-2 gap-4 lg:columns-3 lg:gap-6">
       {
         gallery.map((item, index) => (
-          <li class="gallery-item mb-6 break-inside-avoid" data-category={item.category}>
+          <li class="gallery-item mb-4 break-inside-avoid lg:mb-6">
             <button
               type="button"
               class="lightbox-trigger group block w-full overflow-hidden rounded-sm border border-or/15 transition-colors duration-300 hover:border-or/50"
@@ -119,28 +89,7 @@ const filters = ['all', ...usedCategories];
 
 <script>
   const grid = document.getElementById('gallery-grid')!;
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
   const items = Array.from(grid.querySelectorAll<HTMLLIElement>('.gallery-item'));
-
-  // ----- Filtres -----
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter!;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      // Style de l'état actif
-      buttons.forEach((b) => {
-        const active = b.getAttribute('aria-pressed') === 'true';
-        b.classList.toggle('bg-or', active);
-        b.classList.toggle('text-noir', active);
-      });
-      items.forEach((item) => {
-        const show = filter === 'all' || item.dataset.category === filter;
-        item.classList.toggle('hidden', !show);
-      });
-    });
-  });
-  // État actif initial sur « Tout »
-  buttons[0]?.classList.add('bg-or', 'text-noir');
 
   // ----- Lightbox -----
   const lightbox = document.getElementById('lightbox')!;
@@ -154,7 +103,7 @@ const filters = ['all', ...usedCategories];
   let current = 0;
   let lastFocused: HTMLElement | null = null;
 
-  const visibleItems = () => items.filter((item) => !item.classList.contains('hidden'));
+  const visibleItems = () => items;
 
   function show(index: number) {
     const list = visibleItems();
@@ -205,4 +154,26 @@ const filters = ['all', ...usedCategories];
     else if (e.key === 'ArrowLeft') show(current - 1);
     else if (e.key === 'ArrowRight') show(current + 1);
   });
+
+  // Swipe gauche/droite sur mobile
+  let touchStartX = 0;
+  lightbox.addEventListener(
+    'touchstart',
+    (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    },
+    { passive: true },
+  );
+  lightbox.addEventListener(
+    'touchend',
+    (e) => {
+      if (lightbox.classList.contains('hidden')) return;
+      const deltaX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(deltaX) > 50) {
+        if (deltaX < 0) show(current + 1);
+        else show(current - 1);
+      }
+    },
+    { passive: true },
+  );
 </script>

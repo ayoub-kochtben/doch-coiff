@@ -20,17 +20,12 @@ npm run preview  # prévisualise le build : http://localhost:4321
 
 ## Modifier le contenu
 
-**Tout le contenu éditable est centralisé dans `src/data/site.ts`** : textes, coordonnées, horaires, services, tarifs, équipe, galerie… Aucun texte n'est codé en dur dans les composants.
+**Tout le contenu éditable est centralisé dans `src/data/site.ts`** : textes, coordonnées, horaires, services, tarifs, galerie… Aucun texte n'est codé en dur dans les composants.
 
-Valeurs d'exemple **à remplacer avant la mise en ligne** :
+À remplacer avant la mise en ligne :
 
-- ☎️ Téléphone (`contact.phoneDisplay` / `contact.phoneIntl`)
-- 💬 Numéro WhatsApp (`contact.whatsapp`)
-- 📧 E-mail (`contact.email`)
-- 🕐 Horaires (`hours` + `openingHoursSchema`)
-- 💰 Tarifs des services (`services`)
-- 🔗 Liens Instagram / Facebook (`socials`)
-- 🔑 Clé Web3Forms (variable d'environnement `PUBLIC_WEB3FORMS_KEY`, voir `.env.example`)
+- 💰 Tarifs des services (`services` — prix indicatifs à confirmer par le salon)
+- 🔑 Clé Web3Forms (variable d'environnement `PUBLIC_WEB3FORMS_KEY`, ex. via un fichier `.env`)
 - 🌐 URL finale du site (`site` dans `astro.config.mjs` **et** `site.url` dans `site.ts`, ainsi que `public/robots.txt`)
 
 ## Ajouter des photos à la galerie
@@ -48,7 +43,7 @@ Valeurs d'exemple **à remplacer avant la mise en ligne** :
    { src: nouvellePhoto, alt: 'Description de la photo', category: 'coupes' },
    ```
 
-La grille et les filtres de la page Galerie se mettent à jour automatiquement (catégories possibles : `salon`, `coupes`, `barbe`).
+La grille de la page Galerie se met à jour automatiquement.
 
 ## Régénérer l'image Open Graph
 
@@ -75,7 +70,7 @@ src/
 ├── components/      # Header, Footer, Zigzag, boutons, cartes…
 ├── data/site.ts     # ← TOUT le contenu éditable
 ├── layouts/Base.astro
-└── pages/           # accueil, services, galerie, équipe, contact, 404, mentions légales
+└── pages/           # accueil, services, galerie, contact, 404, mentions légales
 ```
 
 Les règles du projet (design, accessibilité, conventions) sont détaillées dans `AGENTS.md`.
