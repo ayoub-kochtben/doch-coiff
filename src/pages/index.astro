@@ -6,24 +6,18 @@ import Zigzag from '../components/Zigzag.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
-import TestimonialCard from '../components/TestimonialCard.astro';
-import ReviewStars from '../components/ReviewStars.astro';
+import logoRond from '../assets/logo/logo-rond-A.svg';
 import {
   site,
   home,
   images,
   features,
   featuredServices,
-  reviews,
-  averageRating,
   videoTour,
   currency,
   whatsappUrl,
   contact,
 } from '../data/site';
-
-const avg = averageRating();
-const latestReviews = reviews.slice(0, 3);
 ---
 
 <Base title={`${site.name} · ${site.slogan}`} description={site.description}>
@@ -58,18 +52,20 @@ const latestReviews = reviews.slice(0, 3);
         </div>
       </div>
 
-      <!-- Photo portrait dans un cadre à décalage doré (image au-dessus de la ligne de flottaison) -->
-      <div class="relative mx-auto w-full max-w-md lg:ml-auto lg:mr-0">
+      <!-- Logo rond avec halo doré et flottement lent (image au-dessus de la ligne de flottaison) -->
+      <div class="relative mx-auto flex w-full max-w-[440px] items-center justify-center lg:ml-auto lg:mr-0">
+        <!-- Halo doré discret derrière le logo -->
         <div
-          class="absolute -right-4 -top-4 h-full w-full rounded-sm border border-or/60"
+          class="absolute inset-0 scale-125 rounded-full bg-[radial-gradient(circle_at_center,rgba(212,175,90,0.22)_0%,transparent_65%)] blur-2xl"
           aria-hidden="true"
         >
         </div>
-        <Image
-          src={images.coupeDreadlocks}
-          alt="Coupe dégradée avec locks réalisée chez Doch Coiff"
-          width={620}
-          class="relative z-10 h-auto w-full rounded-sm"
+        <img
+          src={logoRond.src}
+          alt="Doch Coiff, salon de coiffure homme à Ksour Essef"
+          width="440"
+          height="440"
+          class="logo-float relative z-10 h-auto w-full"
           loading="eager"
           fetchpriority="high"
         />
@@ -221,30 +217,6 @@ const latestReviews = reviews.slice(0, 3);
 
   <Zigzag class="mx-auto h-5 w-72 text-or" />
 
-  <!-- ==================== APERÇU DES AVIS ==================== -->
-  <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-labelledby="reviews-title">
-    <SectionHeading kicker={home.reviewsKicker} title={home.reviewsTitle} />
-    <p class="reveal mt-8 flex items-center justify-center gap-3">
-      <ReviewStars rating={avg} class="h-5 w-5" />
-      <span class="text-lg font-semibold text-ivoire">{avg.toLocaleString('fr-FR')}</span>
-      <span class="text-ivoire/50">/ 5 · {reviews.length} avis</span>
-    </p>
-    <ul class="mt-12 grid gap-8 md:grid-cols-3">
-      {
-        latestReviews.map((review) => (
-          <li class="reveal">
-            <TestimonialCard review={review} />
-          </li>
-        ))
-      }
-    </ul>
-    <div class="reveal mt-12 text-center">
-      <Button href="/avis" variant="outline">{home.reviewsCta}</Button>
-    </div>
-  </section>
-
-  <Zigzag class="mx-auto h-5 w-72 text-or" />
-
   <!-- ==================== APPEL À L'ACTION FINAL ==================== -->
   <section class="mx-auto max-w-7xl px-6 py-24 text-center lg:px-10" aria-labelledby="cta-title">
     <h2 id="cta-title" class="reveal mx-auto max-w-3xl text-4xl leading-tight text-ivoire lg:text-5xl">
@@ -260,3 +232,20 @@ const latestReviews = reviews.slice(0, 3);
     </div>
   </section>
 </Base>
+
+<style>
+  /* Flottement lent du logo du hero (désactivé si prefers-reduced-motion,
+     cf. règle globale dans global.css). */
+  .logo-float {
+    animation: logo-float 7s ease-in-out infinite;
+  }
+  @keyframes logo-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+</style>

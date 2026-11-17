@@ -1,6 +1,6 @@
 ---
 /** Pied de page 4 colonnes : à propos, horaires, contact, réseaux sociaux. */
-import logoClair from '../assets/logo/logo-clair.svg';
+import logoRond from '../assets/logo/logo-rond-A.svg';
 import { site, contact, address, hours, socials, footer, navLinks } from '../data/site';
 import Icon from './Icon.astro';
 
@@ -12,7 +12,14 @@ const year = new Date().getFullYear();
     <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
       <!-- À propos -->
       <div>
-        <img src={logoClair.src} alt="Doch Coiff" width="162" height="44" class="h-11 w-auto" loading="lazy" />
+        <img
+          src={logoRond.src}
+          alt="Doch Coiff, salon de coiffure homme à Ksour Essef"
+          width="600"
+          height="600"
+          class="h-24 w-auto"
+          loading="lazy"
+        />
         <p class="mt-5 text-sm leading-relaxed text-ivoire/65">{footer.about}</p>
       </div>
 

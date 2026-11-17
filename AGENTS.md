@@ -19,8 +19,8 @@ Règles à respecter pour toute modification du site (humains comme agents IA).
 - Style barbershop premium : sobre, beaucoup d'espace, grands titres, détails dorés fins.
 
 ## Contenu
-- **Tout le contenu éditable est centralisé dans `src/data/site.ts`** : textes, coordonnées, horaires, services, équipe, avis, galerie. **Aucun texte en dur dans les composants.**
-- Les valeurs entre crochets ou marquées `⚠️ À REMPLACER` sont des exemples (téléphone, WhatsApp, e-mail, horaires, prix, avis, réseaux sociaux, clé Web3Forms).
+- **Tout le contenu éditable est centralisé dans `src/data/site.ts`** : textes, coordonnées, horaires, services, équipe, galerie. **Aucun texte en dur dans les composants.**
+- Les valeurs entre crochets ou marquées `⚠️ À REMPLACER` sont des exemples (téléphone, WhatsApp, e-mail, horaires, prix, réseaux sociaux, clé Web3Forms).
 - Pour ajouter une photo à la galerie : importer l'image en haut de `site.ts`, ajouter une entrée au tableau `gallery` avec `alt` et `category`.
 
 ## Images & accessibilité
@@ -30,7 +30,7 @@ Règles à respecter pour toute modification du site (humains comme agents IA).
 - Langue : français (`lang` dans `site.ts`). La structure prévoit l'ajout de l'arabe plus tard (ne pas l'implémenter pour l'instant).
 
 ## Pages
-`/` · `/services` · `/galerie` · `/equipe` · `/avis` · `/contact` · `/mentions-legales` · `404`
+`/` · `/services` · `/galerie` · `/equipe` · `/contact` · `/mentions-legales` · `404`
 
 ## Commandes
 ```bash

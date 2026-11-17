@@ -3,7 +3,7 @@
  * DOCH COIFF — Fichier central de contenu
  * ==========================================================================
  * TOUT le contenu éditable du site se trouve ici : textes, coordonnées,
- * horaires, services, équipe, avis, galerie…
+ * horaires, services, équipe, galerie…
  * Aucun texte n'est codé en dur dans les composants.
  *
  * Les valeurs entre crochets [ ] sont des exemples à remplacer.
@@ -148,7 +148,6 @@ export const navLinks = [
   { label: 'Services', href: '/services' },
   { label: 'Galerie', href: '/galerie' },
   { label: 'Équipe', href: '/equipe' },
-  { label: 'Avis', href: '/avis' },
   { label: 'Contact', href: '/contact' },
 ] as const;
 
@@ -341,63 +340,8 @@ export const team: TeamMember[] = [
 ];
 
 // ===========================================================================
-// 8. AVIS CLIENTS
-// ⚠️ À REMPLACER par de vrais avis (Google, Facebook…) — les 6 ci-dessous
-// sont des EXEMPLES générés pour la maquette.
+// 8. SERVICES MIS EN AVANT (aperçu page d'accueil)
 // ===========================================================================
-
-export type Review = {
-  author: string;
-  rating: number; // 1 à 5
-  date: string; // affichée telle quelle
-  text: string;
-};
-
-export const reviews: Review[] = [
-  // À REMPLACER par de vrais avis
-  {
-    author: 'Mohamed A.',
-    rating: 5,
-    date: 'Mars 2025',
-    text: 'Meilleur dégradé de Ksour Essef, sans hésiter. Ahmed prend le temps de bien faire et le résultat est toujours net.',
-  },
-  {
-    author: 'Sami B.',
-    rating: 5,
-    date: 'Février 2025',
-    text: 'Salon propre, accueil top et ambiance détendue. Je réserve chaque semaine par WhatsApp, très pratique.',
-  },
-  {
-    author: 'Karim M.',
-    rating: 4,
-    date: 'Février 2025',
-    text: 'Très bonne coupe et bon conseil. Un peu d’attente le samedi soir, mais ça vaut le coup.',
-  },
-  {
-    author: 'Anis R.',
-    rating: 5,
-    date: 'Janvier 2025',
-    text: 'Première fois que je laisse quelqu’un toucher à ma barbe avec un rasoir. Résultat impeccable, je recommande.',
-  },
-  {
-    author: 'Oussama K.',
-    rating: 5,
-    date: 'Janvier 2025',
-    text: 'J’ai fait poser des twists, travail soigné et prix honnête. L’équipe est vraiment sympathique.',
-  },
-  {
-    author: 'Hedi L.',
-    rating: 4,
-    date: 'Décembre 2024',
-    text: 'Bon salon, coiffeurs compétents. Pensez à réserver le week-end, c’est rapide et sans attente.',
-  },
-];
-
-/** Note moyenne des avis (1 décimale) */
-export function averageRating(list: Review[] = reviews): number {
-  if (list.length === 0) return 0;
-  return Math.round((list.reduce((sum, r) => sum + r.rating, 0) / list.length) * 10) / 10;
-}
 
 /** Services mis en avant (aperçu page d'accueil) */
 export const featuredServices = services.filter((s) => s.featured).slice(0, 3);
@@ -464,9 +408,6 @@ export const home = {
   servicesKicker: 'Nos services',
   servicesTitle: 'Les plus demandés',
   servicesCta: 'Voir tous les services',
-  reviewsKicker: 'Ils nous font confiance',
-  reviewsTitle: 'Ce que disent nos clients',
-  reviewsCta: 'Tous les avis',
   ctaTitle: 'Prêt pour une nouvelle coupe ?',
   ctaText: 'Réservez votre créneau en un message, ou passez directement au salon.',
 } as const;
@@ -490,11 +431,6 @@ export const pages = {
     title: "L'équipe",
     description:
       "Faites connaissance avec l'équipe de Doch Coiff : Ahmed Dochmen et les coiffeurs du salon, leurs spécialités et leur passion du métier.",
-  },
-  avis: {
-    title: 'Avis clients',
-    description:
-      'Ce que les clients disent de Doch Coiff, salon de coiffure pour hommes à Ksour Essef. Note moyenne et retours sincères.',
   },
   contact: {
     title: 'Contact & accès',

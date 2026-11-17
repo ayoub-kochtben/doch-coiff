@@ -20,7 +20,7 @@ npm run preview  # prévisualise le build : http://localhost:4321
 
 ## Modifier le contenu
 
-**Tout le contenu éditable est centralisé dans `src/data/site.ts`** : textes, coordonnées, horaires, services, tarifs, équipe, avis, galerie… Aucun texte n'est codé en dur dans les composants.
+**Tout le contenu éditable est centralisé dans `src/data/site.ts`** : textes, coordonnées, horaires, services, tarifs, équipe, galerie… Aucun texte n'est codé en dur dans les composants.
 
 Valeurs d'exemple **à remplacer avant la mise en ligne** :
 
@@ -29,7 +29,6 @@ Valeurs d'exemple **à remplacer avant la mise en ligne** :
 - 📧 E-mail (`contact.email`)
 - 🕐 Horaires (`hours` + `openingHoursSchema`)
 - 💰 Tarifs des services (`services`)
-- ⭐ Avis clients (`reviews` — les 6 avis actuels sont des exemples)
 - 🔗 Liens Instagram / Facebook (`socials`)
 - 🔑 Clé Web3Forms (variable d'environnement `PUBLIC_WEB3FORMS_KEY`, voir `.env.example`)
 - 🌐 URL finale du site (`site` dans `astro.config.mjs` **et** `site.url` dans `site.ts`, ainsi que `public/robots.txt`)
@@ -76,7 +75,7 @@ src/
 ├── components/      # Header, Footer, Zigzag, boutons, cartes…
 ├── data/site.ts     # ← TOUT le contenu éditable
 ├── layouts/Base.astro
-└── pages/           # accueil, services, galerie, équipe, avis, contact, 404, mentions légales
+└── pages/           # accueil, services, galerie, équipe, contact, 404, mentions légales
 ```
 
 Les règles du projet (design, accessibilité, conventions) sont détaillées dans `AGENTS.md`.
