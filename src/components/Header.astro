@@ -23,7 +23,7 @@ const isActive = (href: string) =>
         alt="Doch Coiff, salon de coiffure homme à Ksour Essef"
         width="600"
         height="600"
-        class="logo-header h-16 w-auto transition-[height] duration-300"
+        class="logo-header w-auto transition-[height] duration-300"
       />
     </a>
 
@@ -48,7 +48,9 @@ const isActive = (href: string) =>
       </ul>
     </nav>
 
-    <Button href="/contact" class="hidden lg:inline-flex">{bookCta}</Button>
+    <div class="hidden lg:inline-flex">
+      <Button href="/contact">{bookCta}</Button>
+    </div>
 
     <button
       id="menu-toggle"
@@ -97,7 +99,7 @@ const isActive = (href: string) =>
               href={link.href}
               aria-current={isActive(link.href) ? 'page' : undefined}
               class:list={[
-                'menu-link block rounded-sm px-3 py-3 text-sm font-medium uppercase tracking-wider',
+                'menu-link block rounded-sm px-3 py-3.5 text-sm font-medium uppercase tracking-wider',
                 isActive(link.href)
                   ? 'bg-anthracite text-or'
                   : 'text-ivoire/85 hover:bg-anthracite hover:text-or',
@@ -167,12 +169,21 @@ const isActive = (href: string) =>
     border-bottom: 1px solid color-mix(in srgb, var(--color-or) 35%, transparent);
     box-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
   }
-  /* Logo rond : 64 px en haut de page, 52 px une fois le header opaque */
+  /* Logo rond : 48 px sur mobile, 64 px sur grand écran ;
+     réduit une fois le header opaque. */
   .logo-header {
-    height: 4rem;
+    height: 3rem;
   }
   #site-header.is-scrolled .logo-header {
-    height: 3.25rem;
+    height: 2.75rem;
+  }
+  @media (min-width: 1024px) {
+    .logo-header {
+      height: 4rem;
+    }
+    #site-header.is-scrolled .logo-header {
+      height: 3.25rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .logo-header {

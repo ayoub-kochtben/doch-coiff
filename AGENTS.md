@@ -19,8 +19,8 @@ Règles à respecter pour toute modification du site (humains comme agents IA).
 - Style barbershop premium : sobre, beaucoup d'espace, grands titres, détails dorés fins.
 
 ## Contenu
-- **Tout le contenu éditable est centralisé dans `src/data/site.ts`** : textes, coordonnées, horaires, services, équipe, galerie. **Aucun texte en dur dans les composants.**
-- Les valeurs entre crochets ou marquées `⚠️ À REMPLACER` sont des exemples (téléphone, WhatsApp, e-mail, horaires, prix, réseaux sociaux, clé Web3Forms).
+- **Tout le contenu éditable est centralisé dans `src/data/site.ts`** : textes, coordonnées, horaires, services, galerie. **Aucun texte en dur dans les composants.**
+- Les valeurs marquées `⚠️ À REMPLACER` sont des exemples (prix des services, clé Web3Forms, URL finale du site).
 - Pour ajouter une photo à la galerie : importer l'image en haut de `site.ts`, ajouter une entrée au tableau `gallery` avec `alt` et `category`.
 
 ## Images & accessibilité
@@ -30,7 +30,7 @@ Règles à respecter pour toute modification du site (humains comme agents IA).
 - Langue : français (`lang` dans `site.ts`). La structure prévoit l'ajout de l'arabe plus tard (ne pas l'implémenter pour l'instant).
 
 ## Pages
-`/` · `/services` · `/galerie` · `/equipe` · `/contact` · `/mentions-legales` · `404`
+`/` · `/services` · `/galerie` · `/contact` · `/mentions-legales` · `404`
 
 ## Commandes
 ```bash
@@ -40,7 +40,7 @@ npm run preview   # prévisualisation du build
 ```
 
 ## Déploiement
-Statique (dossier `dist/`), prévu pour Cloudflare Pages. Le `site` à modifier se trouve dans `astro.config.mjs`. La clé Web3Forms se définit via la variable d'environnement `PUBLIC_WEB3FORMS_KEY` (voir `.env.example`).
+Statique (dossier `dist/`), prévu pour Cloudflare Pages. Le `site` à modifier se trouve dans `astro.config.mjs`. La clé Web3Forms se définit via la variable d'environnement `PUBLIC_WEB3FORMS_KEY`.
 
 ## À ne pas committer
 `node_modules/`, `dist/`, `.astro/`, `.env`, `_non-utilisees/` (photos personnelles non utilisées).

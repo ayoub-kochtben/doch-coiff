@@ -19,7 +19,6 @@ const schema = {
   description: site.description,
   url: site.url,
   telephone: `+${contact.phoneIntl}`,
-  email: contact.email,
   priceRange: site.priceRange,
   image: new URL('/og-image.png', site.url).toString(),
   logo: new URL('/favicon-512.png', site.url).toString(),
@@ -38,7 +37,7 @@ const schema = {
     latitude: address.lat,
     longitude: address.lng,
   },
-  hasMap: address.itineraryUrl,
+  hasMap: address.mapUrl,
   openingHoursSpecification: openingHoursSchema.map((rule) => {
     const [days, times] = rule.split(' ');
     return {

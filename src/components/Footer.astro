@@ -1,16 +1,14 @@
 ---
-/** Pied de page 4 colonnes : à propos, horaires, contact, réseaux sociaux. */
+/** Pied de page : logo, horaires, contact et réseaux sociaux. */
 import logoRond from '../assets/logo/logo-rond-A.svg';
-import { site, contact, address, hours, socials, footer, navLinks } from '../data/site';
+import { contact, address, hours, socials } from '../data/site';
 import Icon from './Icon.astro';
-
-const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-or/20 bg-[#0a0a0a]">
   <div class="mx-auto max-w-7xl px-6 py-16 lg:px-10">
     <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
-      <!-- À propos -->
+      <!-- Logo -->
       <div>
         <img
           src={logoRond.src}
@@ -20,7 +18,6 @@ const year = new Date().getFullYear();
           class="h-24 w-auto"
           loading="lazy"
         />
-        <p class="mt-5 text-sm leading-relaxed text-ivoire/65">{footer.about}</p>
       </div>
 
       <!-- Horaires -->
@@ -44,18 +41,19 @@ const year = new Date().getFullYear();
         <ul class="mt-5 space-y-3 text-sm text-ivoire/75">
           <li class="flex items-start gap-3">
             <Icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-or" />
-            <span>{address.full}<br /><span class="text-ivoire/45">{address.plusCode}</span></span>
+            <a
+              href={address.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:text-or"
+            >
+              {address.full}
+            </a>
           </li>
           <li class="flex items-center gap-3">
             <Icon name="phone" class="h-4 w-4 shrink-0 text-or" />
             <a href={`tel:+${contact.phoneIntl}`} class="transition-colors hover:text-or">
               {contact.phoneDisplay}
-            </a>
-          </li>
-          <li class="flex items-center gap-3">
-            <Icon name="mail" class="h-4 w-4 shrink-0 text-or" />
-            <a href={`mailto:${contact.email}`} class="break-all transition-colors hover:text-or">
-              {contact.email}
             </a>
           </li>
         </ul>
@@ -82,28 +80,6 @@ const year = new Date().getFullYear();
           }
         </ul>
       </div>
-    </div>
-  </div>
-
-  <div class="border-t border-or/15">
-    <div
-      class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-ivoire/45 md:flex-row lg:px-10"
-    >
-      <p>© {year} {site.name} — {footer.rights}</p>
-      <ul class="flex items-center gap-5">
-        {
-          navLinks.map((link) => (
-            <li>
-              <a href={link.href} class="transition-colors hover:text-or">
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-        <li>
-          <a href="/mentions-legales" class="transition-colors hover:text-or">Mentions légales</a>
-        </li>
-      </ul>
     </div>
   </div>
 </footer>
