@@ -8,12 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const logoSvg = await readFile(join(root, 'src/assets/logo/logo-clair.svg'), 'utf8');
+const logoSvg = await readFile(join(root, 'src/assets/logo/logo-rond-A.svg'), 'utf8');
 
-// Logo 735×200 → affiché en 760×207, centré sur 1200×630
+// Logo rond 600×600 → affiché en 480×480, centré sur 1200×630
 const inner = logoSvg.replace(
   /^<svg /,
-  '<svg x="220" y="212" width="760" height="207" overflow="visible" ',
+  '<svg x="360" y="75" width="480" height="480" overflow="visible" ',
 );
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">

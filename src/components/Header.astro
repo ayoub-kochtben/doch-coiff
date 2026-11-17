@@ -3,7 +3,7 @@
  * Header fixe : transparent en haut de page, opaque noir avec filet doré au scroll.
  * Navigation complète dès 1024 px, menu hamburger en dessous.
  */
-import logoClair from '../assets/logo/logo-clair.svg';
+import logoRond from '../assets/logo/logo-rond-A.svg';
 import { navLinks, bookCta, ui, whatsappUrl, site } from '../data/site';
 import Button from './Button.astro';
 
@@ -18,7 +18,13 @@ const isActive = (href: string) =>
 >
   <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
     <a href="/" class="shrink-0" aria-label={`${site.name} — Accueil`}>
-      <img src={logoClair.src} alt="Doch Coiff" width="162" height="44" class="h-11 w-auto" />
+      <img
+        src={logoRond.src}
+        alt="Doch Coiff, salon de coiffure homme à Ksour Essef"
+        width="600"
+        height="600"
+        class="logo-header h-16 w-auto transition-[height] duration-300"
+      />
     </a>
 
     <nav aria-label={ui.mainNavAria} class="hidden lg:block">
@@ -160,5 +166,17 @@ const isActive = (href: string) =>
     background-color: var(--color-noir);
     border-bottom: 1px solid color-mix(in srgb, var(--color-or) 35%, transparent);
     box-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+  }
+  /* Logo rond : 64 px en haut de page, 52 px une fois le header opaque */
+  .logo-header {
+    height: 4rem;
+  }
+  #site-header.is-scrolled .logo-header {
+    height: 3.25rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-header {
+      transition: none;
+    }
   }
 </style>
