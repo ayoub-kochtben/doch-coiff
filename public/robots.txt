@@ -1,0 +1,6 @@
+# Autoriser tous les robots
+User-agent: *
+Allow: /
+
+# Sitemap (URL à ajuster si le domaine change — voir astro.config.mjs)
+Sitemap: https://doch-coiff.example.com/sitemap-index.xml

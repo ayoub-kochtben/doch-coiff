@@ -1,0 +1,164 @@
+---
+/**
+ * Header fixe : transparent en haut de page, opaque noir avec filet doré au scroll.
+ * Navigation complète dès 1024 px, menu hamburger en dessous.
+ */
+import logoClair from '../assets/logo/logo-clair.svg';
+import { navLinks, bookCta, ui, whatsappUrl, site } from '../data/site';
+import Button from './Button.astro';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+---
+
+<header
+  id="site-header"
+  class="fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300"
+>
+  <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
+    <a href="/" class="shrink-0" aria-label={`${site.name} — Accueil`}>
+      <img src={logoClair.src} alt="Doch Coiff" width="162" height="44" class="h-11 w-auto" />
+    </a>
+
+    <nav aria-label={ui.mainNavAria} class="hidden lg:block">
+      <ul class="flex items-center gap-9">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={isActive(link.href) ? 'page' : undefined}
+                class:list={[
+                  'text-sm font-medium uppercase tracking-wider transition-colors duration-200',
+                  isActive(link.href) ? 'text-or' : 'text-ivoire/80 hover:text-or',
+                ]}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <Button href="/contact" class="hidden lg:inline-flex">{bookCta}</Button>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="flex h-11 w-11 items-center justify-center rounded-sm border border-or/50 text-or lg:hidden"
+      aria-expanded="false"
+      aria-controls="menu-mobile"
+      aria-label={ui.openMenu}
+    >
+      <svg
+        id="icon-open"
+        class="h-6 w-6"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </svg>
+      <svg
+        id="icon-close"
+        class="hidden h-6 w-6"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div
+    id="menu-mobile"
+    class="hidden border-b border-or/25 bg-noir px-6 pb-8 pt-2 lg:hidden"
+  >
+    <ul class="flex flex-col gap-1">
+      {
+        navLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+              class:list={[
+                'menu-link block rounded-sm px-3 py-3 text-sm font-medium uppercase tracking-wider',
+                isActive(link.href)
+                  ? 'bg-anthracite text-or'
+                  : 'text-ivoire/85 hover:bg-anthracite hover:text-or',
+              ]}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mt-4 flex flex-col gap-3">
+      <Button href="/contact" class="w-full">{bookCta}</Button>
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-sm border border-or/50 px-7 py-3.5 text-center text-sm font-semibold uppercase tracking-widest text-or"
+      >
+        WhatsApp
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const toggle = document.getElementById('menu-toggle')!;
+  const menu = document.getElementById('menu-mobile')!;
+  const iconOpen = document.getElementById('icon-open')!;
+  const iconClose = document.getElementById('icon-close')!;
+
+  // Header transparent en haut, opaque + filet doré dès qu'on défile.
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Menu mobile.
+  const setMenu = (open: boolean) => {
+    menu.classList.toggle('hidden', !open);
+    iconOpen.classList.toggle('hidden', open);
+    iconClose.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    if (open) header.classList.add('is-scrolled');
+    else onScroll();
+  };
+
+  toggle.addEventListener('click', () =>
+    setMenu(menu.classList.contains('hidden')),
+  );
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+</script>
+
+<style>
+  #site-header {
+    background-color: transparent;
+  }
+  #site-header.is-scrolled {
+    background-color: var(--color-noir);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-or) 35%, transparent);
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+  }
+</style>

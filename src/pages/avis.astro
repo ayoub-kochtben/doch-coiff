@@ -1,0 +1,49 @@
+---
+// Page Avis — note moyenne calculée automatiquement + grille d'avis.
+import Base from '../layouts/Base.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Zigzag from '../components/Zigzag.astro';
+import ReviewStars from '../components/ReviewStars.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import Button from '../components/Button.astro';
+import { reviews, averageRating, pages, whatsappUrl } from '../data/site';
+
+const avg = averageRating();
+---
+
+<Base title={pages.avis.title} description={pages.avis.description}>
+  <section class="mx-auto max-w-7xl px-6 pt-40 lg:px-10" aria-labelledby="avis-title">
+    <SectionHeading
+      kicker="Vos retours"
+      title={pages.avis.title}
+      lead="La meilleure publicité d'un salon, c'est le client qui revient — et qui le dit."
+    />
+
+    <div class="reveal mx-auto mt-12 flex max-w-md flex-col items-center rounded-sm border border-or/25 bg-anthracite px-10 py-8">
+      <p class="font-display text-6xl text-or">{avg.toLocaleString('fr-FR')}</p>
+      <ReviewStars rating={avg} class="mt-3 h-5 w-5" />
+      <p class="mt-3 text-sm text-ivoire/60">Note moyenne sur {reviews.length} avis</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 pb-16 pt-16 lg:px-10" aria-label="Liste des avis">
+    <ul class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      {
+        reviews.map((review) => (
+          <li class="reveal">
+            <TestimonialCard review={review} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="reveal mt-16 text-center">
+      <p class="text-ivoire/70">Vous avez été chez nous ? Réservez à nouveau et dites-nous ce que vous en avez pensé.</p>
+      <div class="mt-6">
+        <Button href={whatsappUrl}>Donner votre avis sur WhatsApp</Button>
+      </div>
+    </div>
+  </section>
+
+  <Zigzag class="mx-auto h-5 w-72 pb-20 text-or" />
+</Base>

@@ -1,0 +1,17 @@
+# Dépendances
+node_modules/
+
+# Build
+dist/
+.astro/
+
+# Environnement / secrets
+.env
+.env.production
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+
+# Photos fournies non utilisées sur le site
+_non-utilisees/

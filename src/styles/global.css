@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Doch Coiff — styles globaux
+   Thème sombre premium : noir profond, blanc cassé, accents or.
+   ========================================================================== */
+
+@import 'tailwindcss';
+
+@theme {
+  /* Couleurs de la marque */
+  --color-noir: #0e0e0e; /* fond principal */
+  --color-ivoire: #f5f2ec; /* texte blanc cassé */
+  --color-or: #d4af5a; /* accent or (boutons, filets) */
+  --color-or-fonce: #b8902f; /* accent or sur fond clair */
+  --color-anthracite: #1a1a1a; /* cartes */
+
+  /* Typographies auto-hébergées (@fontsource, font-display: swap) */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-noir);
+    color: var(--color-ivoire);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: var(--color-or);
+    color: var(--color-noir);
+  }
+
+  /* Focus visible accessible (AA) sur toute la navigation interactive */
+  :focus-visible {
+    outline: 2px solid var(--color-or);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* ==========================================================================
+   Animation d'apparition au scroll (IntersectionObserver dans Base.astro)
+   ========================================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.7s ease-out;
+}
+
+.reveal.reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Respect des préférences de mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

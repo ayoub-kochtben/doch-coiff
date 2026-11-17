@@ -1,0 +1,24 @@
+---
+/** Rangée de 5 étoiles (pleines / vides). Note exacte annoncée aux lecteurs d'écran. */
+interface Props {
+  rating: number; // 0 à 5
+  class?: string;
+}
+
+const { rating, class: className = 'h-4 w-4' } = Astro.props;
+const rounded = Math.round(rating);
+---
+
+<span class="inline-flex items-center gap-0.5" role="img" aria-label={`Note : ${rating} sur 5`}>
+  {
+    Array.from({ length: 5 }, (_, i) => (
+      <svg
+        class:list={[className, i < rounded ? 'fill-or' : 'fill-ivoire/20']}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path d="M12 2l2.9 6.26 6.85.6-5.2 4.53 1.55 6.7L12 16.55 5.9 20.1l1.55-6.7-5.2-4.53 6.85-.6L12 2z" />
+      </svg>
+    ))
+  }
+</span>

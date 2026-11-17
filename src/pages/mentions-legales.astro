@@ -1,0 +1,30 @@
+---
+// Page Mentions légales — gabarit à compléter (textes dans src/data/site.ts).
+import Base from '../layouts/Base.astro';
+import Zigzag from '../components/Zigzag.astro';
+import { pages, legal } from '../data/site';
+---
+
+<Base title={pages.mentionsLegales.title} description={pages.mentionsLegales.description}>
+  <section class="mx-auto max-w-4xl px-6 pt-40 pb-24 lg:px-10" aria-labelledby="mentions-title">
+    <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-or">
+      Dernière mise à jour : {legal.lastUpdate}
+    </p>
+    <h1 id="mentions-title" class="text-4xl text-ivoire lg:text-5xl">
+      {pages.mentionsLegales.title}
+    </h1>
+
+    <div class="mt-12 space-y-10">
+      {
+        legal.sections.map((section) => (
+          <section>
+            <h2 class="font-display text-2xl text-or">{section.title}</h2>
+            <p class="mt-4 leading-relaxed text-ivoire/70">{section.content}</p>
+          </section>
+        ))
+      }
+    </div>
+
+    <Zigzag class="mt-16 h-5 w-64 text-or" />
+  </section>
+</Base>
