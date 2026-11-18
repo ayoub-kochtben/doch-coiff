@@ -249,7 +249,7 @@ const requireAdmin = (req, res, next) => isAdmin(req) ? next() : res.status(401)
 const attempts = new Map();
 
 // ───────────── Comptes clients : téléphone (identifiant) + code PIN ─────────────
-// Le numéro est normalisé au format international sans « + » (ex. 21629064895) : c'est l'identifiant du compte.
+// Le numéro est normalisé au format international sans « + » (ex. 21622123456) : c'est l'identifiant du compte.
 function normPhone(p) {
   let d = String(p || '').replace(/[^\d+]/g, '');
   if (d.startsWith('+')) d = d.slice(1);
