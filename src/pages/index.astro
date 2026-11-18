@@ -53,12 +53,8 @@ import {
         <h1 id="hero-title" class="text-4xl leading-[1.05] text-ivoire sm:text-5xl lg:text-6xl xl:text-7xl">
           {home.heroTitle}
         </h1>
-        <p class="mt-5 font-display text-2xl italic text-or">{site.slogan}</p>
-        <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-          <Button href="/contact" class="w-full sm:w-auto">
-            {home.heroPrimaryCta}
-          </Button>
-          <Button href="/services" variant="outline" class="w-full sm:w-auto">{home.heroSecondaryCta}</Button>
+        <div class="mt-10">
+          <Button href="/services" class="w-full sm:w-auto">{home.heroSecondaryCta}</Button>
         </div>
       </div>
     </div>
@@ -69,8 +65,8 @@ import {
   <!-- ==================== VISITE DU SALON ==================== -->
   <section class="mx-auto max-w-7xl px-6 py-20 lg:px-10" aria-labelledby="visit-title">
     <div class="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
-      <!-- Vidéo verticale dans un cadre élégant (basse résolution : jamais plein écran) -->
-      <div class="reveal mx-auto w-full max-w-[340px]">
+      <!-- Vidéo et façade du salon côte à côte -->
+      <div class="reveal mx-auto grid w-full max-w-[680px] grid-cols-2 items-center gap-4 sm:gap-6 lg:ml-0 lg:mr-auto">
         <div class="relative">
           <div
             class="absolute -left-4 -top-4 h-full w-full rounded-sm border border-or/60"
@@ -93,7 +89,7 @@ import {
           src={images.facade}
           alt="Façade du salon Doch Coiff à Ksour Essef"
           width={340}
-          class="mt-6 h-auto w-full rounded-sm border border-or/15"
+          class="h-auto w-full rounded-sm border border-or/15"
           loading="lazy"
         />
       </div>

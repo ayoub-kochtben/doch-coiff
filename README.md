@@ -9,6 +9,7 @@ Construit avec **Astro**, **Tailwind CSS** et **TypeScript**. Aucun backend, auc
 ```bash
 npm install      # une seule fois
 npm run dev      # développement : http://localhost:4321
+npm run dev:api  # API de réservation en local (port 3000), à lancer à côté de « npm run dev »
 ```
 
 Build de production et prévisualisation :
@@ -25,7 +26,7 @@ npm run preview  # prévisualise le build : http://localhost:4321
 À remplacer avant la mise en ligne :
 
 - 💰 Tarifs des services (`services` — prix indicatifs à confirmer par le salon)
-- 🔑 Clé Web3Forms (variable d'environnement `PUBLIC_WEB3FORMS_KEY`, ex. via un fichier `.env`)
+- 📅 URL Vercel de l'API de réservation (`booking.apiUrl` dans `site.ts`)
 - 🌐 URL finale du site (`site` dans `astro.config.mjs` **et** `site.url` dans `site.ts`, ainsi que `public/robots.txt`)
 
 ## Ajouter des photos à la galerie
@@ -53,14 +54,13 @@ Après modification du logo, régénérez `public/og-image.png` :
 node scripts/generate-og.mjs
 ```
 
-## Déployer (Cloudflare Pages)
+## Déployer (Vercel)
 
-Le site est 100 % statique. Sur Cloudflare Pages :
+Un seul projet Vercel `doch-coiff` : les pages Astro + l'API de réservation (`api/index.js` → `server/app.js`).
 
-- **Framework** : Astro
-- **Build command** : `npm run build`
-- **Output directory** : `dist`
-- **Variable d'environnement** : `PUBLIC_WEB3FORMS_KEY` = votre clé Web3Forms (obtenir une clé gratuite sur [web3forms.com](https://web3forms.com))
+- Déployer : `npx vercel deploy --prod`
+- Variables : `ADMIN_PASSWORD`, `TIMEZONE`, `DEFAULT_COUNTRY_CODE`, `PUBLIC_URL` + Upstash Redis (plan gratuit, connecté au projet)
+- Admin : `/dochadmin`
 
 ## Structure
 

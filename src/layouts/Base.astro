@@ -18,6 +18,7 @@ import { site, ui } from '../data/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SchemaHairSalon from '../components/SchemaHairSalon.astro';
+import OpenInBrowser from '../components/OpenInBrowser.astro';
 
 interface Props {
   title: string;
@@ -36,6 +37,8 @@ const fullTitle = `${title} — ${site.name}`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Liens ouverts depuis WhatsApp / Instagram / Facebook… : rouvrir dans le vrai navigateur -->
+    <OpenInBrowser />
     <meta name="generator" content={Astro.generator} />
 
     <title>{fullTitle}</title>
@@ -47,6 +50,8 @@ const fullTitle = `${title} — ${site.name}`;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon-512.png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/favicon-512.png" />
+    <!-- Manifest : permet les notifications de réservation sur iPhone (site ajouté à l'écran d'accueil) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />

@@ -1,0 +1,74 @@
+---
+/**
+ * Sortie des navigateurs intégrés (WhatsApp, Instagram, Facebook, TikTok…).
+ * Ces navigateurs bloquent les notifications : on rouvre la page dans le vrai navigateur.
+ *  - Android : Chrome directement (lien « intent ») ; bouton « Autre navigateur » = liste de choix du téléphone.
+ *  - iPhone  : Safari (lien « x-safari-https », iOS 17+) ; sinon un message explique la manip.
+ * La redirection automatique n'est tentée qu'une fois par visite ; un bandeau reste en secours.
+ * À placer en haut du <head> pour agir avant le chargement de la page.
+ */
+import { inAppBrowser } from '../data/site';
+---
+
+<script is:inline define:vars={{ t: inAppBrowser }}>
+  (function () {
+    var ua = navigator.userAgent || '';
+    var inApp =
+      /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|WhatsApp|Snapchat|TikTok|musical_ly|Bytedance|Line\/|MicroMessenger|Twitter|LinkedInApp|Pinterest|; ?wv\)/i.test(
+        ua,
+      );
+    if (!inApp) return;
+
+    var android = /Android/i.test(ua);
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var scheme = location.protocol.replace(':', '');
+    var rest = location.href.replace(/^https?:\/\//, '');
+    var chrome = 'intent://' + rest + '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
+    var chooser =
+      'intent://' + rest + '#Intent;scheme=' + scheme + ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+    var safari = 'x-safari-' + location.href;
+    var target = android ? chrome : ios ? safari : null;
+
+    // 1) Redirection automatique (une seule tentative par visite, pour éviter les boucles)
+    var tried = false;
+    try {
+      tried = sessionStorage.getItem('dc_open_ext') === '1';
+      sessionStorage.setItem('dc_open_ext', '1');
+    } catch (e) {}
+    if (target && !tried) location.href = target;
+
+    // 2) Bandeau de secours si on est toujours dans l'application
+    function banner() {
+      if (document.getElementById('dc-open-ext')) return;
+      var btn =
+        'display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:2px;font:600 13px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;';
+      var gold = btn + 'background:#D4AF5A;color:#0E0E0E;';
+      var line = btn + 'border:1px solid rgba(212,175,90,.6);color:#D4AF5A;';
+      var html =
+        '<p style="margin:0 0 12px;font:500 14px/1.5 Inter,system-ui,sans-serif;color:#F5F2EC">' + t.message + '</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">';
+      if (android) {
+        html += '<a href="' + chrome + '" style="' + gold + '">' + t.openChrome + '</a>';
+        html += '<a href="' + chooser + '" style="' + line + '">' + t.otherBrowser + '</a>';
+      } else if (ios) {
+        html += '<a href="' + safari + '" style="' + gold + '">' + t.openSafari + '</a>';
+      }
+      html += '<button type="button" id="dc-open-ext-close" style="' + line + 'background:none;cursor:pointer">' + t.close + '</button></div>';
+      if (ios) html += '<p style="margin:10px 0 0;font:400 12px/1.5 Inter,system-ui,sans-serif;color:rgba(245,242,236,.65)">' + t.iosHint + '</p>';
+
+      var el = document.createElement('div');
+      el.id = 'dc-open-ext';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-label', t.message);
+      el.style.cssText =
+        'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;padding:16px;background:#1A1A1A;border:1px solid rgba(212,175,90,.5);border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+      el.innerHTML = html;
+      document.body.appendChild(el);
+      document.getElementById('dc-open-ext-close').onclick = function () {
+        el.remove();
+      };
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', banner);
+    else banner();
+  })();
+</script>

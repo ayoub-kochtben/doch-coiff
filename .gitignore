@@ -7,6 +7,11 @@ dist/
 
 # Environnement / secrets
 .env
+.env.local
+.vercel
+# Données de l'API en local (sans Upstash)
+server/data.json
+server/vapid.json
 .env.production
 
 # OS / éditeurs
@@ -15,3 +20,6 @@ Thumbs.db
 
 # Photos fournies non utilisées sur le site
 _non-utilisees/
+
+.vercel
+.env*

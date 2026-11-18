@@ -1,0 +1,760 @@
+---
+/**
+ * Calendrier de réservation côté client, avec compte (téléphone + code PIN).
+ * Les créneaux, comptes et demandes sont gérés par l'API de l'application « rdv »
+ * (booking.apiUrl) ; l'admin y valide ou refuse les demandes.
+ * Le navigateur garde seulement le jeton de session ; les notifications passent par /sw.js.
+ */
+import { booking } from '../data/site';
+
+const config = JSON.stringify(booking);
+const field =
+  'w-full rounded-sm border border-or/25 bg-noir px-4 py-3 text-base text-ivoire placeholder:text-ivoire/35 focus:border-or';
+const label = 'mb-2 mt-4 block text-sm font-medium text-ivoire/85';
+---
+
+<div id="booking" class="text-ivoire">
+  <script type="application/json" id="booking-config" set:html={config} />
+
+  <h2 class="text-2xl leading-tight md:text-3xl">{booking.title}</h2>
+  <p class="mt-3 text-sm leading-relaxed text-ivoire/65 md:text-base">{booking.intro}</p>
+
+  <!-- Compte : connecté / se connecter -->
+  <div
+    id="booking-account"
+    class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-or/25 bg-anthracite px-4 py-3 text-sm"
+  >
+  </div>
+
+  <div id="booking-days" class="mt-8 grid gap-4 lg:grid-cols-3" aria-live="polite">
+    <p class="text-sm text-ivoire/60 lg:col-span-3">{booking.loading}</p>
+  </div>
+
+  <h2 class="mt-14 text-2xl leading-tight md:text-3xl">{booking.myTitle}</h2>
+  <div id="booking-bell" class="mt-5"></div>
+  <div id="booking-mine" class="mt-5">
+    <p class="text-sm text-ivoire/60">{booking.myLoggedOut}</p>
+  </div>
+
+  <!-- Fenêtre : connexion et/ou nouvelle demande -->
+  <div
+    id="booking-modal"
+    class="fixed inset-0 z-[60] hidden items-end justify-center bg-black/75 sm:items-center sm:p-4"
+  >
+    <form
+      id="booking-form"
+      novalidate
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-modal-title"
+      class="max-h-[92vh] w-full max-w-md overflow-auto rounded-t-lg border border-or/30 bg-anthracite p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-sm sm:pb-6"
+    >
+      <h3 id="booking-modal-title" class="text-xl capitalize text-or"></h3>
+
+      <!-- Identification (si non connecté) -->
+      <div id="bk-auth">
+        <label for="bk-phone" class={label}>{booking.account.phoneLabel}</label>
+        <input
+          id="bk-phone"
+          name="phone"
+          maxlength="25"
+          inputmode="tel"
+          autocomplete="tel"
+          placeholder={booking.account.phonePlaceholder}
+          class={field}
+        />
+        <label for="bk-pin" class={label}>{booking.account.pinLabel}</label>
+        <input
+          id="bk-pin"
+          name="pin"
+          type="password"
+          inputmode="numeric"
+          autocomplete="current-password"
+          maxlength="6"
+          class={field}
+        />
+        <label for="bk-name" class={label}>{booking.account.nameLabel}</label>
+        <input id="bk-name" name="name" maxlength="60" autocomplete="name" class={field} />
+        <p class="mt-3 text-xs leading-relaxed text-ivoire/55">
+          {booking.account.pinHint}
+          <button
+            type="button"
+            data-forgot
+            class="ml-1 font-semibold text-or underline underline-offset-4 hover:text-ivoire"
+          >
+            {booking.account.forgot}
+          </button>
+        </p>
+      </div>
+
+      <!-- Réservation (si un créneau est choisi) -->
+      <div id="bk-booking">
+        <p id="bk-for" class="mt-4 text-sm text-ivoire/70"></p>
+        <label for="bk-note" class={label}>{booking.form.noteLabel}</label>
+        <textarea id="bk-note" name="note" rows="2" maxlength="300" class={field}></textarea>
+      </div>
+
+      <p id="booking-err" role="alert" class="mt-3 min-h-5 text-sm text-red-400"></p>
+      <div class="mt-4 flex gap-3">
+        <button
+          type="button"
+          data-close="booking-modal"
+          class="min-h-11 flex-1 rounded-sm border border-or/50 px-4 text-sm font-semibold uppercase tracking-wider text-or transition-colors hover:bg-or hover:text-noir"
+        >
+          {booking.form.cancel}
+        </button>
+        <button
+          id="booking-send"
+          class="min-h-11 flex-1 rounded-sm bg-or px-4 text-sm font-semibold uppercase tracking-wider text-noir transition-colors hover:bg-ivoire disabled:cursor-not-allowed disabled:opacity-60"
+        >
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Fenêtre : code PIN oublié -->
+  <div
+    id="booking-fmodal"
+    class="fixed inset-0 z-[60] hidden items-end justify-center bg-black/75 sm:items-center sm:p-4"
+  >
+    <form
+      id="booking-fform"
+      novalidate
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-fmodal-title"
+      class="max-h-[92vh] w-full max-w-md overflow-auto rounded-t-lg border border-or/30 bg-anthracite p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-sm sm:pb-6"
+    >
+      <h3 id="booking-fmodal-title" class="text-xl text-or">{booking.account.forgotTitle}</h3>
+      <p class="mt-2 text-sm text-ivoire/65">{booking.account.forgotIntro}</p>
+      <label for="bk-fphone" class={label}>{booking.account.phoneLabel}</label>
+      <input
+        id="bk-fphone"
+        name="phone"
+        maxlength="25"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder={booking.account.phonePlaceholder}
+        class={field}
+      />
+      <p id="booking-ferr" role="alert" class="mt-3 min-h-5 text-sm text-red-400"></p>
+      <div class="mt-4 flex gap-3">
+        <button
+          type="button"
+          data-close="booking-fmodal"
+          class="min-h-11 flex-1 rounded-sm border border-or/50 px-4 text-sm font-semibold uppercase tracking-wider text-or transition-colors hover:bg-or hover:text-noir"
+        >
+          {booking.form.cancel}
+        </button>
+        <button
+          id="booking-fgo"
+          class="min-h-11 flex-1 rounded-sm bg-or px-4 text-sm font-semibold uppercase tracking-wider text-noir transition-colors hover:bg-ivoire disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {booking.account.forgotSubmit}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Fenêtre : retrait d'une demande -->
+  <div
+    id="booking-cmodal"
+    class="fixed inset-0 z-[60] hidden items-end justify-center bg-black/75 sm:items-center sm:p-4"
+  >
+    <form
+      id="booking-cform"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-cmodal-title"
+      class="max-h-[92vh] w-full max-w-md overflow-auto rounded-t-lg border border-or/30 bg-anthracite p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-sm sm:pb-6"
+    >
+      <h3 id="booking-cmodal-title" class="text-xl text-or"></h3>
+      <p id="booking-csub" class="mt-2 text-sm text-ivoire/65"></p>
+      <label for="bk-cmsg" class="mb-2 mt-5 block text-sm font-medium text-ivoire/85">
+        {booking.cancelForm.messageLabel}
+      </label>
+      <textarea
+        id="bk-cmsg"
+        name="message"
+        rows="3"
+        maxlength="300"
+        placeholder={booking.cancelForm.messagePlaceholder}
+        class={field}></textarea>
+      <p id="booking-cerr" role="alert" class="mt-3 min-h-5 text-sm text-red-400"></p>
+      <div class="mt-4 flex gap-3">
+        <button
+          type="button"
+          data-close="booking-cmodal"
+          class="min-h-11 flex-1 rounded-sm border border-or/50 px-4 text-sm font-semibold uppercase tracking-wider text-or transition-colors hover:bg-or hover:text-noir"
+        >
+          {booking.cancelForm.back}
+        </button>
+        <button
+          id="booking-cgo"
+          class="min-h-11 flex-1 rounded-sm bg-red-700 px-4 text-sm font-semibold uppercase tracking-wider text-ivoire transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {booking.cancelForm.confirm}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div
+    id="booking-toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-1/2 z-[70] hidden w-max max-w-[92vw] -translate-x-1/2 rounded-sm bg-or px-5 py-3 text-sm font-medium text-noir shadow-lg"
+  >
+  </div>
+</div>
+
+<script>
+  // Les textes arrivent par le JSON #booking-config (évite d'embarquer tout site.ts dans le JS client).
+  type Config = typeof import('../data/site').booking;
+  type Slot = { hour: number; state: 'free' | 'taken' | 'blocked' | 'past' };
+  type Day = { date: string; label: string; closed: boolean; dayBlocked: boolean; slots: Slot[] };
+  type Status = 'pending' | 'accepted' | 'rejected' | 'cancelled';
+  type MyRequest = {
+    id: string;
+    date: string;
+    label: string;
+    hour: number;
+    status: Status;
+    reason: string;
+    adminMsg: string;
+    clientMsg: string;
+    createdAt: string;
+    cancellable: boolean;
+  };
+  type Session = { token: string; name: string; phone: string };
+
+  const T = JSON.parse(document.getElementById('booking-config')!.textContent || '{}') as Config;
+  const API = T.apiUrl.replace(/\/+$/, '');
+
+  const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
+  const esc = (s: unknown) =>
+    String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const fill = (tpl: string, vars: Record<string, string | number>) =>
+    tpl.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+
+  // ---------- Stockage local (session + préférences d'affichage) ----------
+  const ls = {
+    get<V>(k: string, d: V): V {
+      try {
+        return (JSON.parse(localStorage.getItem(k) as string) as V) ?? d;
+      } catch {
+        return d;
+      }
+    },
+    set(k: string, v: unknown) {
+      try {
+        if (v === null) localStorage.removeItem(k);
+        else localStorage.setItem(k, JSON.stringify(v));
+      } catch {
+        /* stockage indisponible */
+      }
+    },
+  };
+  let session = ls.get<Session | null>('rdv_session', null);
+  const setSession = (s: Session | null) => {
+    session = s;
+    ls.set('rdv_session', s);
+  };
+
+  class AuthError extends Error {}
+  async function api(path: string, body?: unknown) {
+    const headers: Record<string, string> = {};
+    if (session) headers.Authorization = 'Bearer ' + session.token;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const r = await fetch(API + path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers,
+      cache: 'no-store',
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && session && path !== '/api/account/auth') {
+      setSession(null);
+      renderAccount();
+      toast(T.account.expired);
+      throw new AuthError();
+    }
+    return { ok: r.ok, status: r.status, data: j };
+  }
+
+  // ---------- Notifications (Web Push via /sw.js) ----------
+  const Push = (() => {
+    const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const isIOS = () =>
+      /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = () =>
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    const b64 = (s: string) => {
+      const p = '='.repeat((4 - (s.length % 4)) % 4);
+      const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+      return Uint8Array.from(r, (c) => c.charCodeAt(0));
+    };
+    let reg: ServiceWorkerRegistration | null = null;
+    async function registration() {
+      if (!('serviceWorker' in navigator)) return null;
+      if (!reg) {
+        await navigator.serviceWorker.register('/sw.js');
+        reg = await navigator.serviceWorker.ready;
+      }
+      return reg;
+    }
+    /** ask = true : demande la permission (à appeler directement depuis un clic). */
+    async function subscribe(ask: boolean) {
+      if (!supported() || Notification.permission === 'denied') return null;
+      if (Notification.permission === 'default') {
+        if (!ask) return null;
+        if ((await Notification.requestPermission()) !== 'granted') return null;
+      }
+      const r = await registration();
+      if (!r) return null;
+      let sub = await r.pushManager.getSubscription();
+      if (!sub) {
+        const { key } = (await (await fetch(API + '/api/push-key')).json()) as { key: string | null };
+        if (!key) return null;
+        sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+      }
+      return sub.toJSON();
+    }
+    async function show(title: string, body: string, tag: string) {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const r = await registration();
+        if (r) await r.showNotification(title, { body, tag, icon: '/favicon-512.png', badge: '/favicon-512.png' });
+      } catch {
+        /* ignoré */
+      }
+    }
+    const hasSubscription = async () => {
+      try {
+        const r = await registration();
+        return !!(r && (await r.pushManager.getSubscription()));
+      } catch {
+        return false;
+      }
+    };
+    const state = () =>
+      !supported() ? (isIOS() && !standalone() ? 'ios-install' : 'unsupported') : Notification.permission;
+    return { subscribe, show, state, hasSubscription };
+  })();
+
+  async function attachPush(sub: PushSubscriptionJSON | null) {
+    if (!sub || !session) return;
+    await api('/api/account/push', { push: sub }).catch(() => {});
+  }
+
+  // ---------- Message temporaire ----------
+  let toastTimer: number | undefined;
+  function toast(text: string) {
+    const el = $('booking-toast');
+    el.textContent = text;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => el.classList.add('hidden'), 6000);
+  }
+
+  // ---------- Fenêtres ----------
+  let lastFocus: HTMLElement | null = null;
+  function openModal(id: string, focusId: string) {
+    lastFocus = document.activeElement as HTMLElement | null;
+    const m = $(id);
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    $(focusId).focus();
+  }
+  function closeModal(id: string) {
+    const m = $(id);
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+    lastFocus?.focus();
+  }
+  ['booking-modal', 'booking-cmodal', 'booking-fmodal'].forEach((id) =>
+    $(id).addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal(id);
+    }),
+  );
+  document.querySelectorAll<HTMLElement>('[data-close]').forEach((b) =>
+    b.addEventListener('click', () => closeModal(b.dataset.close!)),
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    ['booking-modal', 'booking-cmodal', 'booking-fmodal'].forEach((id) => {
+      if (!$(id).classList.contains('hidden')) closeModal(id);
+    });
+  });
+
+  // ---------- Barre « compte » ----------
+  const btnOutline =
+    'min-h-11 rounded-sm border border-or/50 px-4 text-xs font-semibold uppercase tracking-wider text-or transition-colors hover:bg-or hover:text-noir';
+  function renderAccount() {
+    const el = $('booking-account');
+    if (session) {
+      el.innerHTML = `<span class="text-ivoire/80">${esc(T.account.loggedAs)} <b class="text-ivoire">${esc(session.name)}</b> <span class="text-ivoire/50">(${esc(session.phone)})</span></span>
+        <button type="button" id="booking-logout" class="${btnOutline}">${esc(T.account.logout)}</button>`;
+      $('booking-logout').addEventListener('click', () => {
+        setSession(null);
+        renderAccount();
+        loadMine();
+      });
+    } else {
+      el.innerHTML = `<span class="text-ivoire/70">${esc(T.account.intro)}</span>
+        <span class="flex flex-wrap gap-2">
+          <button type="button" id="booking-login" class="${btnOutline}">${esc(T.account.login)}</button>
+          <button type="button" data-forgot class="${btnOutline} border-ivoire/25 text-ivoire/75">${esc(T.account.forgot)}</button>
+        </span>`;
+      $('booking-login').addEventListener('click', () => openForm(null));
+      el.querySelector<HTMLElement>('[data-forgot]')!.addEventListener('click', openForgot);
+    }
+  }
+
+  // ---------- Créneaux ----------
+  type Chosen = { date: string; hour: number; label: string };
+  let chosen: Chosen | null = null;
+
+  async function loadDays() {
+    const box = $('booking-days');
+    try {
+      const r = await fetch(API + '/api/days', { cache: 'no-store' });
+      if (!r.ok) throw new Error();
+      const { days } = (await r.json()) as { days: Day[] };
+      box.innerHTML = '';
+      days.forEach((d) => {
+        const el = document.createElement('div');
+        el.className = 'rounded-sm border border-or/15 bg-anthracite p-5' + (d.closed ? ' opacity-60' : '');
+        el.innerHTML = `<h3 class="mb-4 text-lg capitalize text-ivoire">${esc(d.label)}</h3>`;
+        if (d.closed || d.dayBlocked) {
+          el.innerHTML += `<p class="text-sm text-ivoire/60">${esc(d.closed ? T.closedDay : T.blockedDay)}</p>`;
+        } else {
+          const g = document.createElement('div');
+          g.className = 'grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-4';
+          d.slots.forEach((s) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = s.hour + 'h';
+            b.disabled = s.state !== 'free';
+            b.title = T.slotTitles[s.state] ?? '';
+            b.setAttribute('aria-label', `${d.label} ${s.hour}h — ${b.title}`);
+            b.className = b.disabled
+              ? 'min-h-11 cursor-not-allowed rounded-sm border border-ivoire/10 text-sm text-ivoire/30 line-through'
+              : 'min-h-11 rounded-sm border border-or/50 text-sm font-semibold text-ivoire transition-colors hover:bg-or hover:text-noir';
+            if (!b.disabled) b.addEventListener('click', () => openForm({ date: d.date, hour: s.hour, label: d.label }));
+            g.appendChild(b);
+          });
+          el.appendChild(g);
+        }
+        box.appendChild(el);
+      });
+    } catch {
+      box.innerHTML = `<p class="text-sm text-red-400 lg:col-span-3">${esc(T.loadError)}</p>`;
+    }
+  }
+
+  // ---------- Fenêtre connexion / réservation ----------
+  const form = $<HTMLFormElement>('booking-form');
+  const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+  /** slot = null : simple connexion ; sinon réservation (avec connexion si besoin). */
+  function openForm(slot: Chosen | null) {
+    chosen = slot;
+    $('booking-modal-title').textContent = slot ? fill(T.form.when, slot) : T.account.title;
+    $('booking-err').textContent = '';
+    $('bk-auth').classList.toggle('hidden', !!session);
+    $('bk-booking').classList.toggle('hidden', !slot);
+    $('bk-for').textContent = session ? fill(T.account.bookingFor, { name: session.name }) : '';
+    $('booking-send').textContent = slot ? T.form.submit : T.account.submit;
+    if (!session) {
+      const p = ls.get<{ phone?: string }>('rdv_profile', {});
+      if (p.phone && !input('phone').value) input('phone').value = p.phone;
+    }
+    openModal('booking-modal', session ? 'bk-note' : input('phone').value ? 'bk-pin' : 'bk-phone');
+  }
+
+  async function login(): Promise<boolean> {
+    const phone = input('phone').value.trim();
+    const pin = input('pin').value.trim();
+    const name = input('name').value.trim();
+    if (!/^\d{4,6}$/.test(pin)) {
+      $('booking-err').textContent = T.account.pinInvalid;
+      input('pin').focus();
+      return false;
+    }
+    const r = await api('/api/account/auth', { phone, pin, name });
+    if (!r.ok) {
+      $('booking-err').textContent = r.data.error || T.form.error;
+      if (r.status === 404) input('name').focus();
+      return false;
+    }
+    setSession({ token: r.data.token, name: r.data.account.name, phone: r.data.account.phone });
+    ls.set('rdv_profile', { phone });
+    input('pin').value = '';
+    renderAccount();
+    toast(fill(r.data.created ? T.account.welcome : T.account.hello, { name: r.data.account.name }));
+    // Relie cet appareil au compte si les notifications sont déjà autorisées.
+    if (Push.state() === 'granted') Push.subscribe(false).then(attachPush).catch(() => {});
+    return true;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const send = $<HTMLButtonElement>('booking-send');
+    send.disabled = true;
+    // Demande la permission tout de suite (doit partir du clic), sans bloquer l'envoi.
+    const subP = chosen ? Push.subscribe(true).catch(() => null) : Promise.resolve(null);
+    try {
+      if (!session && !(await login())) return;
+      if (!chosen) {
+        closeModal('booking-modal');
+        await loadMine();
+        return;
+      }
+      const r = await api('/api/requests', { date: chosen.date, hour: chosen.hour, note: input('note').value });
+      if (!r.ok) {
+        $('booking-err').textContent = r.data.error || T.form.error;
+        await loadDays();
+        return;
+      }
+      closeModal('booking-modal');
+      input('note').value = '';
+      toast(T.form.sent);
+      await Promise.all([loadDays(), loadMine()]);
+      subP
+        .then((sub) => sub || Push.subscribe(false).catch(() => null))
+        .then((sub) => attachPush(sub))
+        .then(renderBell);
+    } catch (err) {
+      if (err instanceof AuthError) {
+        $('bk-auth').classList.remove('hidden');
+        $('bk-for').textContent = '';
+      } else $('booking-err').textContent = T.form.network;
+    } finally {
+      send.disabled = false;
+    }
+  });
+
+  // ---------- Code PIN oublié : prévient l'admin ----------
+  const fform = $<HTMLFormElement>('booking-fform');
+  const fphone = fform.elements.namedItem('phone') as HTMLInputElement;
+  function openForgot() {
+    const fromLogin = !$('booking-modal').classList.contains('hidden');
+    if (fromLogin) {
+      fphone.value = input('phone').value;
+      closeModal('booking-modal');
+    } else if (!fphone.value) fphone.value = ls.get<{ phone?: string }>('rdv_profile', {}).phone || '';
+    $('booking-ferr').textContent = '';
+    openModal('booking-fmodal', 'bk-fphone');
+  }
+  document.querySelectorAll<HTMLElement>('#booking-modal [data-forgot]').forEach((b) =>
+    b.addEventListener('click', openForgot),
+  );
+  fform.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const go = $<HTMLButtonElement>('booking-fgo');
+    go.disabled = true;
+    try {
+      const r = await api('/api/account/forgot', { phone: fphone.value.trim() });
+      if (!r.ok) {
+        $('booking-ferr').textContent = r.data.error || T.form.error;
+        return;
+      }
+      ls.set('rdv_profile', { phone: fphone.value.trim() });
+      closeModal('booking-fmodal');
+      toast(T.account.forgotSent);
+    } catch {
+      $('booking-ferr').textContent = T.form.network;
+    } finally {
+      go.disabled = false;
+    }
+  });
+
+  // ---------- Bandeau notifications ----------
+  function renderBell() {
+    const st = Push.state();
+    const el = $('booking-bell');
+    const box = (inner: string) =>
+      `<div class="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-or/30 bg-or/5 px-4 py-3 text-sm text-ivoire/85">${inner}</div>`;
+    if (!session || st === 'granted' || st === 'unsupported') {
+      el.innerHTML = '';
+      return;
+    }
+    if (st === 'ios-install') {
+      el.innerHTML = box(`<span>📲 ${esc(T.notifications.iosInstall)}</span>`);
+      return;
+    }
+    if (st === 'denied') {
+      el.innerHTML = box(`<span>🔕 ${esc(T.notifications.denied)}</span>`);
+      return;
+    }
+    el.innerHTML = box(
+      `<span>🔔 ${esc(T.notifications.offer)}</span><button type="button" id="booking-bell-btn" class="min-h-11 rounded-sm bg-or px-5 text-sm font-semibold uppercase tracking-wider text-noir transition-colors hover:bg-ivoire">${esc(T.notifications.enable)}</button>`,
+    );
+    $('booking-bell-btn').addEventListener('click', async () => {
+      const sub = await Push.subscribe(true).catch(() => null);
+      await attachPush(sub);
+      renderBell();
+      if (sub) toast(T.notifications.enabled);
+    });
+  }
+
+  // ---------- Retrait d'une demande ----------
+  let cancelId: string | null = null;
+  const cform = $<HTMLFormElement>('booking-cform');
+  function cancelReq(id: string, accepted: boolean, label: string) {
+    cancelId = id;
+    $('booking-cmodal-title').textContent = accepted ? T.cancelForm.titleAccepted : T.cancelForm.titlePending;
+    $('booking-csub').textContent = fill(T.cancelForm.subtitle, { label });
+    $('booking-cerr').textContent = '';
+    (cform.elements.namedItem('message') as HTMLTextAreaElement).value = '';
+    openModal('booking-cmodal', 'bk-cmsg');
+  }
+  cform.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = cancelId!;
+    const go = $<HTMLButtonElement>('booking-cgo');
+    go.disabled = true;
+    try {
+      const r = await api(`/api/requests/${encodeURIComponent(id)}/cancel`, {
+        message: (cform.elements.namedItem('message') as HTMLTextAreaElement).value,
+      });
+      if (!r.ok) {
+        $('booking-cerr').textContent = r.data.error || T.form.error;
+        loadMine();
+        return;
+      }
+      closeModal('booking-cmodal');
+      const msg = fill(T.cancelForm.done, { label: r.data.label, hour: r.data.hour });
+      const seen = ls.get<Record<string, string>>('rdv_seen', {});
+      seen[id] = 'cancelled';
+      ls.set('rdv_seen', seen);
+      toast(msg);
+      Push.show(T.cancelForm.notifTitle, msg, 'rdv-' + id);
+      await Promise.all([loadDays(), loadMine()]);
+    } catch (err) {
+      if (err instanceof AuthError) closeModal('booking-cmodal');
+      else $('booking-cerr').textContent = T.form.network;
+    } finally {
+      go.disabled = false;
+    }
+  });
+
+  // ---------- Mes demandes ----------
+  const badge: Record<Status, string> = {
+    pending: 'bg-amber-600 text-ivoire',
+    accepted: 'bg-emerald-700 text-ivoire',
+    rejected: 'bg-red-700 text-ivoire',
+    cancelled: 'bg-ivoire/20 text-ivoire',
+  };
+  const seenThisSession: Record<string, boolean> = {};
+  // Demandes terminées que le client a masquées sur cet appareil
+  const getHidden = () => ls.get<string[]>('rdv_hidden', []);
+  const hide = (ids: string[]) => ls.set('rdv_hidden', [...new Set([...getHidden(), ...ids])].slice(-100));
+
+  async function loadMine() {
+    const box = $('booking-mine');
+    if (!session) {
+      box.innerHTML = `<p class="text-sm text-ivoire/60">${esc(T.myLoggedOut)}</p>`;
+      renderBell();
+      return;
+    }
+    try {
+      const r = await api('/api/account/me');
+      if (!r.ok) throw new Error();
+      const requests = r.data.requests as MyRequest[];
+      if (session && r.data.account.name !== session.name) setSession({ ...session, name: r.data.account.name });
+      const hidden = getHidden();
+      const key = (q: MyRequest) => q.date + String(q.hour).padStart(2, '0');
+      const list = requests
+        .filter((q) => q.cancellable || !hidden.includes(q.id))
+        .sort((a, b) => key(b).localeCompare(key(a)));
+      const finished = list.filter((q) => !q.cancellable);
+      const btn =
+        'min-h-11 rounded-sm border px-4 text-xs font-semibold uppercase tracking-wider transition-colors';
+      box.innerHTML = list.length
+        ? `<ul class="space-y-3">${list
+            .map(
+              (q) => `<li class="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-or/15 bg-anthracite px-4 py-3">
+          <div class="text-sm">
+            <p class="text-base text-ivoire"><span class="capitalize">${esc(q.label)}</span> à ${q.hour}h</p>
+            ${q.reason ? `<p class="mt-1 text-ivoire/60">${esc(T.reasonLabel)} ${esc(q.reason)}</p>` : ''}
+            ${q.adminMsg ? `<p class="mt-1 text-ivoire/60">💬 ${esc(T.adminMsgLabel)} ${esc(q.adminMsg)}</p>` : ''}
+            ${q.clientMsg ? `<p class="mt-1 text-ivoire/60">${esc(T.clientMsgLabel)} ${esc(q.clientMsg)}</p>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="rounded-full px-3 py-1 text-xs font-semibold ${badge[q.status]}">${esc(T.status[q.status])}</span>
+            ${
+              q.cancellable
+                ? `<button type="button" class="${btn} border-red-500/60 text-red-300 hover:bg-red-700 hover:text-ivoire" data-cancel="${esc(q.id)}" data-acc="${q.status === 'accepted' ? 1 : 0}" data-label="${esc(q.label + ' à ' + q.hour + 'h')}">${esc(q.status === 'accepted' ? T.cancelAppointment : T.withdraw)}</button>`
+                : `<button type="button" class="${btn} border-ivoire/20 text-ivoire/60 hover:border-or hover:text-or" data-del="${esc(q.id)}" title="${esc(T.removeTitle)}">${esc(T.remove)}</button>`
+            }
+          </div>
+        </li>`,
+            )
+            .join('')}</ul>
+          ${finished.length > 1 ? `<button type="button" id="booking-clear" class="${btn} mt-3 w-full border-ivoire/20 text-ivoire/60 hover:border-or hover:text-or">${esc(T.clearHistory)}</button>` : ''}
+          <p class="mt-3 text-xs text-ivoire/50">${esc(T.historyNote)}</p>`
+        : `<p class="text-sm text-ivoire/60">${esc(T.myEmpty)}</p>`;
+
+      box.querySelectorAll<HTMLElement>('[data-cancel]').forEach((b) =>
+        b.addEventListener('click', () => cancelReq(b.dataset.cancel!, b.dataset.acc === '1', b.dataset.label!)),
+      );
+      box.querySelectorAll<HTMLElement>('[data-del]').forEach((b) =>
+        b.addEventListener('click', () => {
+          if (!confirm(T.confirmRemove)) return;
+          hide([b.dataset.del!]);
+          toast(T.removed);
+          loadMine();
+        }),
+      );
+      document.getElementById('booking-clear')?.addEventListener('click', () => {
+        if (!confirm(T.confirmClear)) return;
+        hide(finished.map((q) => q.id));
+        toast(T.cleared);
+        loadMine();
+      });
+
+      // Changement de statut : message à l'écran (+ notification si la page est ouverte sans push)
+      const seen = ls.get<Record<string, string>>('rdv_seen', {});
+      const hasPush = await Push.hasSubscription();
+      list.forEach((q) => {
+        if (seen[q.id] && seen[q.id] !== q.status && (q.status === 'accepted' || q.status === 'rejected')) {
+          let msg = fill(T.decision[q.status], { label: q.label, hour: q.hour });
+          if (q.reason) msg += ` – ${T.reasonLabel} ${q.reason}`;
+          if (q.adminMsg) msg += ` – ${T.adminMsgLabel} ${q.adminMsg}`;
+          toast(msg);
+          if (seenThisSession[q.id] && !hasPush)
+            Push.show(q.status === 'accepted' ? T.decision.notifAccepted : T.decision.notifRejected, msg, 'rdv-' + q.id);
+        }
+        seen[q.id] = q.status;
+        seenThisSession[q.id] = true;
+      });
+      ls.set('rdv_seen', seen);
+    } catch (err) {
+      if (err instanceof AuthError) loadMine();
+      /* sinon on garde l'affichage précédent */
+    }
+    renderBell();
+  }
+
+  // ---------- Démarrage ----------
+  renderAccount();
+  loadDays();
+  loadMine();
+  // Si les notifications sont déjà autorisées, (re)lie cet appareil au compte.
+  if (session && Push.state() === 'granted') Push.subscribe(false).then(attachPush).catch(() => {});
+  setInterval(() => {
+    if (!document.hidden) {
+      loadDays();
+      loadMine();
+    }
+  }, 20000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      loadDays();
+      loadMine();
+    }
+  });
+</script>

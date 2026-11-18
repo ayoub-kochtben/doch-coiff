@@ -1,0 +1,12 @@
+{
+  "name": "Doch Coiff",
+  "short_name": "Doch Coiff",
+  "start_url": "/contact",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0E0E0E",
+  "theme_color": "#0E0E0E",
+  "icons": [
+    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

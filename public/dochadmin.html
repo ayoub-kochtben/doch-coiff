@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Lien ouvert depuis WhatsApp / Instagram / Facebook… : ces navigateurs intégrés bloquent les notifications.
+// Android → Chrome (ou liste des navigateurs) ; iPhone → Safari. Une tentative auto par visite + bandeau de secours.
+(function () {
+  var ua = navigator.userAgent || '';
+  if (!/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|WhatsApp|Snapchat|TikTok|musical_ly|Bytedance|Line\/|MicroMessenger|Twitter|LinkedInApp|Pinterest|; ?wv\)/i.test(ua)) return;
+  var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var scheme = location.protocol.replace(':', ''), rest = location.href.replace(/^https?:\/\//, '');
+  var chrome = 'intent://' + rest + '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
+  var chooser = 'intent://' + rest + '#Intent;scheme=' + scheme + ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+  var safari = 'x-safari-' + location.href, target = android ? chrome : ios ? safari : null, tried = false;
+  try { tried = sessionStorage.getItem('dc_open_ext') === '1'; sessionStorage.setItem('dc_open_ext', '1'); } catch (e) {}
+  if (target && !tried) location.href = target;
+  function banner() {
+    var b = 'display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;font:600 14px system-ui,sans-serif;text-decoration:none;';
+    var el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;padding:14px;background:#1b1f2a;color:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:15px/1.45 system-ui,sans-serif';
+    el.innerHTML = '<p style="margin:0 0 10px">Ouvrez l\u2019admin dans votre navigateur pour recevoir les notifications.</p><div style="display:flex;flex-wrap:wrap;gap:8px">'
+      + (android ? '<a href="' + chrome + '" style="' + b + 'background:#12a150;color:#fff">Ouvrir dans Chrome</a><a href="' + chooser + '" style="' + b + 'background:#eef0f6;color:#1b1f2a">Autre navigateur</a>'
+        : ios ? '<a href="' + safari + '" style="' + b + 'background:#12a150;color:#fff">Ouvrir dans Safari</a>' : '')
+      + '<button type="button" style="' + b + 'border:0;background:#3d4250;color:#fff;cursor:pointer">Fermer</button></div>'
+      + (ios ? '<p style="margin:8px 0 0;font-size:13px;opacity:.75">Si rien ne s\u2019ouvre : touchez \u22ef (ou partager) puis \u00ab Ouvrir dans le navigateur \u00bb.</p>' : '');
+    document.body.appendChild(el);
+    el.querySelector('button').onclick = function () { el.remove(); };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', banner); else banner();
+})();
+</script>
+<title>Admin – Rendez-vous</title>
+<link rel="manifest" href="/manifest-admin.json">
+<meta name="theme-color" content="#1b1f2a">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1b1f2a; --mut:#6b7280; --pri:#3b6cf6; --ok:#12a150; --ko:#d92d20; --wait:#d98a00; --line:#e5e7ee }
+  * { box-sizing:border-box }
+  html { -webkit-text-size-adjust:100% }
+  body { margin:0; font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink) }
+  main { max-width:960px; margin:0 auto; padding:20px 16px 60px }
+  header { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap }
+  header .links { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+  h1 { font-size:24px; margin:6px 0 }
+  /* Onglets : grille qui passe à la ligne, tout reste visible (pas de défilement caché) */
+  .tabs { display:grid; gap:8px; margin:14px 0 }
+  .tabs.main { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .tabs.filters { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  .tab { padding:9px 10px; border-radius:12px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; font:inherit; font-weight:600; text-align:center; line-height:1.25; min-height:44px; overflow-wrap:anywhere }
+  .tab .n { display:inline-block; min-width:22px; padding:0 6px; margin-left:4px; border-radius:99px; background:#eef0f6; color:var(--ink); font-size:12px; line-height:20px }
+  .tab.on .n { background:rgba(255,255,255,.25); color:#fff }
+  .tab.on { background:var(--pri); color:#fff; border-color:var(--pri) }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:12px }
+  .top { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:flex-start }
+  .mut { color:var(--mut); font-size:14px }
+  .badge { display:inline-block; padding:2px 10px; border-radius:99px; font-size:13px; font-weight:600; color:#fff; white-space:nowrap }
+  .badge.pending { background:var(--wait) } .badge.accepted { background:var(--ok) } .badge.rejected { background:var(--ko) } .badge.cancelled { background:#8b90a0 }
+  button { font:inherit; cursor:pointer }
+  .btn { border:0; padding:9px 14px; border-radius:10px; font-weight:600; color:#fff; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px }
+  .ok { background:var(--ok) } .ko { background:var(--ko) } .gr { background:#eef0f6; color:var(--ink) } .wa { background:#25d366 } .del { background:#fff; color:var(--mut); border:1px solid var(--line) }
+  .actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center }
+  input[type=password], input.reason { padding:10px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; min-width:0 }
+  input.reason { flex:1; min-width:160px }
+  input.msg { flex:1 1 100% }
+  .cmsg { margin-top:4px; padding:6px 10px; background:#f3f0ff; border-radius:8px; font-size:14px; color:#4b3a8f }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; margin-top:10px }
+  /* Couleurs des créneaux : chaque état a la sienne */
+  .slot { padding:8px 2px; border-radius:10px; border:2px solid var(--line); background:#fff; color:var(--ink); font-weight:700; line-height:1.15; min-height:48px }
+  .slot small { display:block; font-weight:500; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .slot.free:hover { border-color:var(--ko); color:var(--ko) }
+  .slot.pending { background:#fff4dc; border-color:#f0b84a; color:#8a5a00 }
+  .slot.accepted { background:#e3f6ea; border-color:#5cc488; color:#0b6b35 }
+  .slot.blocked { background:#3d4250; border-color:#3d4250; color:#fff; background-image:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,.08) 8px 16px) }
+  .slot.past { background:#f1f2f6; border-color:#f1f2f6; color:#b4b8c4; cursor:not-allowed; font-weight:400 }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 14px; font-size:13px; margin:8px 0 }
+  .legend i { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:5px; border:2px solid var(--line); background:#fff }
+  .legend i.pending { background:#fff4dc; border-color:#f0b84a } .legend i.accepted { background:#e3f6ea; border-color:#5cc488 } .legend i.blocked { background:#3d4250; border-color:#3d4250 } .legend i.past { background:#f1f2f6; border-color:#f1f2f6 }
+  .login { max-width:340px; margin:80px auto; text-align:center }
+  .err { color:var(--ko); min-height:20px; font-size:14px }
+  .notif { border-left:5px solid var(--ok); background:#eefaf2 }
+  .notif.rejected { border-left-color:var(--ko); background:#fff1f0 }
+  .notif .actions { margin-top:8px }
+  .bellbar { background:#eef2ff; border:1px solid #c9d6ff; border-radius:12px; padding:8px 12px; margin-top:10px; font-size:14px; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+  @media (max-width:560px) {
+    .tabs.filters { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .tab { font-size:14px; padding:8px 6px }
+    main { padding:14px 12px 60px }
+    h1 { font-size:20px }
+    .card { padding:12px }
+    .grid { grid-template-columns:repeat(auto-fill,minmax(66px,1fr)); gap:6px }
+    .actions > * { flex:1 1 auto }
+    input.reason { flex:1 1 100%; min-width:0 }
+    .login { margin:40px auto }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="/push.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ST = { pending: 'En attente', accepted: 'Acceptée', rejected: 'Refusée', cancelled: 'Retirée par le client' };
+const FILTERS = { pending: 'En attente', accepted: 'Acceptées', rejected: 'Refusées', cancelled: 'Retirées', all: 'Toutes' };
+let state = null, tab = 'req', filter = 'pending', notifs = [], lastCount = null, pinNote = null;
+
+async function api(url, body) {
+  const r = await fetch(url, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && !url.endsWith('/login')) { state = null; renderLogin(); throw new Error('auth'); }
+  if (!r.ok) throw new Error(j.error || 'Erreur');
+  return j;
+}
+
+function renderLogin(msg = '') {
+  $('#app').innerHTML = `<div class="login card"><h1>Espace admin</h1><p class="mut">Connecte-toi pour gérer les rendez-vous.</p>
+    <input type="password" id="pw" placeholder="Mot de passe" autocomplete="current-password" style="width:100%"><div class="err" id="le">${esc(msg)}</div>
+    <button class="btn ok" style="width:100%;padding:12px" id="lb">Se connecter</button></div>`;
+  const go = async () => {
+    try { await api('/api/admin/login', { password: $('#pw').value }); await refresh(); syncPush(false); }
+    catch (e) { $('#le').textContent = e.message; }
+  };
+  $('#lb').onclick = go; $('#pw').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#pw').focus();
+}
+
+async function refresh() {
+  try { state = await api('/api/admin/state'); } catch { return; }
+  const n = state.requests.filter(r => r.status === 'pending').length;
+  const c = state.requests.filter(r => r.status === 'cancelled').length + pinAsks();
+  document.title = (n ? `(${n}) ` : '') + 'Admin – Rendez-vous';
+  if (lastCount && (n > lastCount.n || c > lastCount.c)) beep();
+  lastCount = { n, c };
+  notifs = notifs.filter(x => state.requests.some(r => r.id === x.id)); // demandes effacées (3 jours / suppression)
+  render();
+}
+function beep() { try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); o.stop(c.currentTime + .15); } catch {} }
+
+// Notifications push pour l'admin (nouvelle demande, demande retirée)
+async function syncPush(ask) {
+  try { const sub = await Push.subscribe(ask); if (sub) await api('/api/admin/push', { push: sub }); } catch {}
+  if (state) render();
+}
+function bellHtml() {
+  const st = Push.state();
+  if (st === 'granted' || st === 'unsupported') return '';
+  if (st === 'ios-install') return '<div class="bellbar">📲 iPhone : « Partager » → « Sur l\'écran d\'accueil » puis ouvre l\'admin depuis l\'icône pour recevoir les notifications.</div>';
+  if (st === 'denied') return '<div class="bellbar">🔕 Notifications bloquées dans ce navigateur (à autoriser dans les réglages du site).</div>';
+  return '<div class="bellbar"><span>🔔 Être prévenu des nouvelles demandes sur cet appareil</span><button class="btn ok" id="bellBtn">Activer</button></div>';
+}
+
+// Carte « Notifier » : nom + (motif si refus / message si acceptation) + WhatsApp + Fermer
+function notifHtml() {
+  return notifs.map((n, i) => `<div class="card notif ${n.status}">
+    <div class="top"><b>Notifier ${esc(n.name)}</b>${n.pushed ? '<span class="mut" title="Notification envoyée sur son téléphone / PC">🔔 notifié</span>' : ''}</div>
+    ${n.status === 'rejected' && n.reason ? `<div class="mut">Motif : ${esc(n.reason)}</div>` : ''}
+    ${n.status === 'accepted' && n.message ? `<div class="mut">Message : ${esc(n.message)}</div>` : ''}
+    <div class="actions">
+      ${n.whatsapp ? `<a class="btn wa" target="_blank" rel="noopener" href="${esc(n.whatsapp)}">WhatsApp</a>` : ''}
+      <button class="btn gr" data-dismiss="${i}">Fermer</button>
+    </div></div>`).join('');
+}
+
+function reqHtml(r) {
+  const active = r.status === 'pending' || r.status === 'accepted';
+  return `<div class="card"><div class="top"><div><b>${esc(r.name)}</b> — <span style="text-transform:capitalize">${esc(r.label)}</span> à <b>${r.hour}h</b>
+    <div class="mut">📞 ${esc(r.phone)}${r.hasPush ? ' · 🔔' : ''}</div>${r.note ? `<div class="mut">💬 ${esc(r.note)}</div>` : ''}${r.reason ? `<div class="mut">Motif : ${esc(r.reason)}</div>` : ''}${r.adminMsg && r.status === 'accepted' ? `<div class="mut">📝 Ton message : ${esc(r.adminMsg)}</div>` : ''}${r.clientMsg ? `<div class="cmsg">✉️ Message du client : ${esc(r.clientMsg)}</div>` : ''}</div>
+    <span class="badge ${r.status}">${ST[r.status]}</span></div>
+    <div class="actions">
+    ${r.status !== 'cancelled' ? `<input class="reason msg" id="rs-${r.id}" maxlength="300" placeholder="${r.status === 'accepted' ? 'Motif du refus (facultatif)' : r.status === 'rejected' ? 'Message au client si tu acceptes (facultatif)' : 'Message au client : motif si refus, info si acceptation (facultatif)'}">` : ''}
+    ${r.status !== 'accepted' && r.status !== 'cancelled' ? `<button class="btn ok" data-acc="${r.id}">Accepter</button>` : ''}
+    ${active ? `<button class="btn ko" data-rej="${r.id}">${r.status === 'accepted' ? 'Annuler / Refuser' : 'Refuser'}</button>` : ''}
+    <button class="btn del" data-del="${r.id}" data-active="${active ? 1 : 0}" title="Supprimer de l'historique">🗑 Supprimer</button>
+    </div></div>`;
+}
+
+function slotHtml(d, s) {
+  const lbl = { free: 'Libre', pending: 'En attente', accepted: 'Accepté', blocked: '🔒 Bloqué', past: 'Passé' }[s.state] || '';
+  const sub = s.who ? esc(s.who) : lbl;
+  return `<button class="slot ${s.state}" ${s.state === 'past' ? 'disabled' : ''} title="${esc(lbl + (s.who ? ' – ' + s.who : ''))}" data-d="${d.date}" data-h="${s.hour}" data-st="${s.state}" data-who="${esc(s.who || '')}">${s.hour}h<small>${sub}</small></button>`;
+}
+
+const pinAsks = () => (state.accounts || []).filter(a => a.pinRequested).length;
+function render() {
+  const reqs = state.requests.filter(r => filter === 'all' || r.status === filter);
+  const count = s => state.requests.filter(r => r.status === s).length;
+  let h = `<header><h1>Gestion des rendez-vous</h1><div class="links">${state.clientUrl ? `<a href="${esc(state.clientUrl)}" target="_blank" rel="noopener">Page client ↗</a>` : ''}<button class="btn gr" id="lo">Déconnexion</button></div></header>
+    ${bellHtml()}
+    <div class="tabs main"><button class="tab ${tab === 'req' ? 'on' : ''}" data-tab="req">Demandes${count('pending') ? `<span class="n">${count('pending')}</span>` : ''}</button>
+    <button class="tab ${tab === 'av' ? 'on' : ''}" data-tab="av">Jours &amp; heures</button>
+    <button class="tab ${tab === 'cl' ? 'on' : ''}" data-tab="cl">Clients<span class="n">${(state.accounts || []).length}</span>${pinAsks() ? `<span class="n" style="background:var(--wait);color:#fff">🔑 ${pinAsks()}</span>` : ''}</button></div>${notifHtml()}`;
+  if (tab === 'req') {
+    h += `<div class="tabs filters">${Object.entries(FILTERS).map(([f, l]) => `<button class="tab ${filter === f ? 'on' : ''}" data-f="${f}">${l}${f !== 'all' && count(f) ? `<span class="n">${count(f)}</span>` : ''}</button>`).join('')}</div>`;
+    h += reqs.map(reqHtml).join('') || '<p class="mut">Aucune demande ici.</p>';
+    h += `<p class="mut">L'historique est supprimé automatiquement après ${state.historyDays} jours.</p>`;
+  } else if (tab === 'cl') {
+    h += `<p class="mut">Comptes clients (identifiant : téléphone, mot de passe : code PIN). Si un client a oublié son PIN, clique « Nouveau PIN » et envoie-le lui par WhatsApp.</p>`;
+    if (pinNote) h += `<div class="card notif"><div class="top"><b>Nouveau PIN pour ${esc(pinNote.name)} : <span style="font-size:20px;letter-spacing:2px">${esc(pinNote.pin)}</span></b></div>
+      <div class="actions">${pinNote.whatsapp ? `<a class="btn wa" target="_blank" rel="noopener" href="${esc(pinNote.whatsapp)}">Envoyer par WhatsApp</a>` : ''}<button class="btn gr" id="pinClose">Fermer</button></div></div>`;
+    h += (state.accounts || []).map(a => `<div class="card${a.pinRequested ? ' notif' : ''}">${a.pinRequested ? `<div style="font-weight:700;margin-bottom:6px">🔑 PIN oublié — demandé le ${new Date(a.pinRequestedAt).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>` : ''}<div class="top"><div><b>${esc(a.name)}</b>
+      <div class="mut">📞 ${esc(a.phone)}${a.hasPush ? ` · 🔔 ${a.devices} appareil(s)` : ''}${a.locked ? ' · 🔒 bloqué 15 min (trop d’essais)' : ''}</div>
+      <div class="mut">Créé le ${new Date(a.createdAt).toLocaleDateString('fr-FR')}${a.active ? ` · ${a.active} demande(s) en cours` : ''}</div></div></div>
+      <div class="actions"><button class="btn gr" data-pin="${esc(a.id)}">🔑 Nouveau PIN</button>
+      <button class="btn del" data-delacc="${esc(a.id)}" data-name="${esc(a.name)}">🗑 Supprimer le compte</button></div></div>`).join('')
+      || '<p class="mut">Aucun compte pour le moment.</p>';
+  } else {
+    h += `<p class="mut">Clique sur une heure (ou « Bloquer la journée ») pour bloquer / débloquer. Bloquer un créneau réservé refuse la demande et notifie le client.</p>
+    <div class="legend"><span><i></i>Libre</span><span><i class="pending"></i>En attente</span><span><i class="accepted"></i>Accepté</span><span><i class="blocked"></i>Bloqué</span><span><i class="past"></i>Passé</span></div>`;
+    h += state.days.map(d => `<div class="card"><div class="top"><b style="text-transform:capitalize">${esc(d.label)}</b>
+      ${d.closed ? '<span class="mut">Fermé (lundi)</span>' : `<button class="btn ${d.dayBlocked ? 'gr' : 'ko'}" data-day="${d.date}" data-b="${d.dayBlocked ? 0 : 1}">${d.dayBlocked ? 'Débloquer la journée' : 'Bloquer la journée'}</button>`}</div>
+      ${d.closed ? '' : `<div class="grid">${d.slots.map(s => slotHtml(d, s)).join('')}</div>`}</div>`).join('');
+  }
+  // Garde le motif en cours de saisie quand la page se rafraîchit toute seule
+  const typed = {}, focused = document.activeElement && document.activeElement.id;
+  document.querySelectorAll('input.reason').forEach(i => { if (i.value) typed[i.id] = i.value; });
+  $('#app').innerHTML = h;
+  Object.entries(typed).forEach(([id, v]) => { const i = document.getElementById(id); if (i) i.value = v; });
+  if (focused && focused.startsWith('rs-') && document.getElementById(focused)) document.getElementById(focused).focus();
+  $('#lo').onclick = async () => { await api('/api/admin/logout', {}).catch(() => {}); state = null; renderLogin(); };
+  const bb = $('#bellBtn'); if (bb) bb.onclick = () => syncPush(true);
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+  const pc = $('#pinClose'); if (pc) pc.onclick = () => { pinNote = null; render(); };
+  document.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => resetPin(b.dataset.pin));
+  document.querySelectorAll('[data-delacc]').forEach(b => b.onclick = () => deleteAccount(b.dataset.delacc, b.dataset.name));
+  document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => { notifs.splice(+b.dataset.dismiss, 1); render(); });
+  document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => decide(b.dataset.acc, 'accept', { message: ($('#rs-' + b.dataset.acc) || {}).value || '' }));
+  document.querySelectorAll('[data-rej]').forEach(b => b.onclick = () => decide(b.dataset.rej, 'reject', { reason: ($('#rs-' + b.dataset.rej) || {}).value || '' }));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => remove(b.dataset.del, b.dataset.active === '1'));
+  document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => {
+    const blocking = b.dataset.b === '1', d = state.days.find(x => x.date === b.dataset.day);
+    const n = d.slots.filter(s => s.state === 'pending' || s.state === 'accepted').length;
+    if (blocking && n && !confirm(`Bloquer la journée refusera ${n} demande(s) (les clients seront notifiés). Continuer ?`)) return;
+    block(b.dataset.day, null, blocking);
+  });
+  document.querySelectorAll('.slot[data-d]').forEach(b => b.onclick = () => {
+    const st = b.dataset.st;
+    if ((st === 'pending' || st === 'accepted') && !confirm(`Bloquer ${b.dataset.h}h refusera la demande ${st === 'accepted' ? 'ACCEPTÉE' : 'en attente'} de ${b.dataset.who} (le client sera notifié). Continuer ?`)) return;
+    block(b.dataset.d, +b.dataset.h, st !== 'blocked');
+  });
+}
+
+async function decide(id, action, body) {
+  try {
+    const j = await api(`/api/admin/requests/${id}/${action}`, body);
+    notifs = [...j.notifs, ...notifs.filter(n => !j.notifs.some(x => x.id === n.id))];
+    await refresh();
+  } catch (e) { if (e.message !== 'auth') alert(e.message); }
+}
+async function remove(id, active) {
+  if (!confirm(active ? 'Supprimer cette demande ? Le créneau sera libéré et le client ne sera PAS notifié (utilise plutôt « Refuser » pour le prévenir).' : 'Supprimer cette demande de l\'historique ?')) return;
+  try { await api(`/api/admin/requests/${id}/delete`, {}); notifs = notifs.filter(n => n.id !== id); await refresh(); }
+  catch (e) { if (e.message !== 'auth') alert(e.message); }
+}
+async function resetPin(id) {
+  if (!confirm('Créer un nouveau code PIN pour ce client ? L’ancien ne marchera plus.')) return;
+  try { pinNote = await api(`/api/admin/accounts/${encodeURIComponent(id)}/reset`, {}); render(); }
+  catch (e) { if (e.message !== 'auth') alert(e.message); }
+}
+async function deleteAccount(id, name) {
+  if (!confirm(`Supprimer le compte de ${name} ? Ses demandes restent visibles ici.`)) return;
+  try { await api(`/api/admin/accounts/${encodeURIComponent(id)}/delete`, {}); await refresh(); }
+  catch (e) { if (e.message !== 'auth') alert(e.message); }
+}
+async function block(date, hour, blocked) {
+  try {
+    const j = await api('/api/admin/block', { date, hour, blocked });
+    if (j.notifs && j.notifs.length) notifs = [...j.notifs, ...notifs.filter(n => !j.notifs.some(x => x.id === n.id))];
+    await refresh();
+  } catch (e) { if (e.message !== 'auth') alert(e.message); }
+}
+
+refresh().then(() => { if (!state) renderLogin(); else syncPush(false); });
+setInterval(() => { if (state) refresh(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state) refresh(); });
+</script>
+</body>
+</html>

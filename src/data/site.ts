@@ -38,9 +38,9 @@ export const site = {
   description:
     'Doch Coiff, salon de coiffure pour hommes à Ksour Essef (Mahdia). Coupes tendance, dégradés, barbe et soins dans une ambiance détendue. Réservation par téléphone ou WhatsApp.',
   /** URL de base du site (aussi définie dans astro.config.mjs) */
-  url: 'https://doch-coiff.example.com',
+  url: 'https://doch-coiff.vercel.app',
   /** Fourchette de prix affichée dans les données structurées */
-  priceRange: '8–25 DT',
+  priceRange: '5–15 DT',
 } as const;
 
 // ===========================================================================
@@ -70,11 +70,13 @@ export const contact = {
 } as const;
 
 export const address = {
-  city: 'Ksour Essef',
+  /** Plus Code Google Maps de l'emplacement exact du salon */
+  plusCode: 'CXCX+35',
+  city: 'Ksour Essaf',
   region: 'Mahdia',
   country: 'Tunisie',
-  /** Adresse complète en une ligne (footer, contact) */
-  full: 'Ksour Essef, Mahdia, Tunisie',
+  /** Adresse complète en une ligne (footer, contact, itinéraire) */
+  full: 'CXCX+35 Ksour Essaf, Mahdia, Tunisie',
   lat: 35.42019,
   lng: 10.99794,
   /** Carte Google Maps intégrée */
@@ -82,7 +84,7 @@ export const address = {
     'https://www.google.com/maps?q=35.42019,10.99794&output=embed',
   /** Adresse cliquable : ouvre Google Maps (l'appli sur mobile) */
   mapUrl:
-    'https://www.google.com/maps/search/?api=1&query=35.42019,10.99794',
+    'https://www.google.com/maps/search/?api=1&query=8FJ7CXCX%2B35',
   /** Bouton "Itinéraire" */
   itineraryUrl:
     'https://www.google.com/maps/dir/?api=1&destination=35.42019,10.99794',
@@ -136,114 +138,157 @@ export const navLinks = [
   { label: 'Accueil', href: '/' },
   { label: 'Services', href: '/services' },
   { label: 'Galerie', href: '/galerie' },
+  { label: 'Itinéraire', href: '/itineraire' },
   { label: 'Contact', href: '/contact' },
 ] as const;
 
 export const bookCta = 'Prendre rendez-vous';
 
 // ===========================================================================
+// 4 bis. OUVERTURE DANS LE NAVIGATEUR
+// Liens ouverts depuis WhatsApp, Instagram, Facebook… : ces applications
+// affichent le site dans leur propre navigateur, qui bloque les notifications.
+// ===========================================================================
+
+export const inAppBrowser = {
+  message:
+    'Pour réserver et recevoir les notifications, ouvrez le site dans votre navigateur.',
+  openChrome: 'Ouvrir dans Chrome',
+  otherBrowser: 'Autre navigateur',
+  openSafari: 'Ouvrir dans Safari',
+  iosHint:
+    'Si rien ne s’ouvre : touchez ⋯ (ou l’icône de partage) puis « Ouvrir dans le navigateur ».',
+  close: 'Fermer',
+} as const;
+
+// ===========================================================================
 // 5. SERVICES
-// ⚠️ PRIX EN DT DONNÉS À TITRE INDICATIF — à confirmer par le salon.
+// ⚠️ PRIX EN DT — à confirmer par le salon.
 // ===========================================================================
 
 export type Service = {
   name: string;
-  category: string;
-  duration: string;
   price: number;
-  description?: string;
 };
-
-export const servicesCategories = [
-  'Coupes',
-  'Barbe',
-  'Coiffures',
-  'Soins & détails',
-  'Packs',
-] as const;
 
 export const currency = 'DT';
 
 export const services: Service[] = [
   // ⚠️ PRIX À CONFIRMER
-  {
-    name: 'Coupe homme',
-    category: 'Coupes',
-    duration: '30 min',
-    price: 15,
-    description: 'Coupe classique ou tendance, conseil et finition à la tondeuse.',
-  },
-  {
-    name: 'Dégradé (fade)',
-    category: 'Coupes',
-    duration: '35 min',
-    price: 18,
-    description: 'Dégradé américain précis, contours nets à la lame.',
-  },
-  {
-    name: 'Coupe enfant',
-    category: 'Coupes',
-    duration: '25 min',
-    price: 10,
-    description: 'Pour les moins de 12 ans, en toute patience.',
-  },
-  {
-    name: 'Barbe',
-    category: 'Barbe',
-    duration: '20 min',
-    price: 10,
-    description: 'Taille et contours de la barbe, serviette chaude sur demande.',
-  },
-  {
-    name: 'Locks / twists',
-    category: 'Coiffures',
-    duration: '60 min',
-    price: 25,
-    description: 'Pose et entretien de locks et twists, sur devis selon longueur.',
-  },
-  {
-    name: 'Soin du visage',
-    category: 'Soins & détails',
-    duration: '25 min',
-    price: 20,
-    description: 'Nettoyage en profondeur et hydratation pour un teint frais.',
-  },
-  {
-    name: 'Mise en forme sourcils',
-    category: 'Soins & détails',
-    duration: '10 min',
-    price: 8,
-    description: 'Épilation et structuration des sourcils à la lame.',
-  },
-  {
-    name: 'Coupe + barbe',
-    category: 'Packs',
-    duration: '50 min',
-    price: 25,
-    description: 'Le duo complet : coupe sur mesure et barbe soignée.',
-  },
+  { name: 'Cheveux + barbe', price: 15 },
+  { name: 'Cheveux', price: 10 },
+  { name: 'Barbe', price: 5 },
 ];
 
 // ===========================================================================
-// 5 bis. PAGE CONTACT — formulaire & informations
+// 5 bis. PAGE CONTACT — calendrier de réservation
+// Le calendrier client est affiché directement dans la page Contact.
+// Les créneaux et les demandes sont gérés par l'application « rdv »
+// hébergée sur Vercel (qui ne contient plus que l'espace admin).
+// Dans les textes : {label} = jour, {hour} = heure.
 // ===========================================================================
 
-export const contactForm = {
-  nameLabel: 'Nom complet *',
-  namePlaceholder: 'Votre nom',
-  phoneLabel: 'Téléphone *',
-  phonePlaceholder: 'Votre numéro de téléphone',
-  serviceLabel: 'Service souhaité *',
-  servicePlaceholder: 'Choisir un service…',
-  dateLabel: 'Date souhaitée *',
-  messageLabel: 'Message (facultatif)',
-  messagePlaceholder: 'Précisions, horaires préférés…',
-  submit: 'Envoyer la demande',
-  sending: 'Envoi en cours…',
-  success: 'Merci ! Votre demande a bien été envoyée. Nous vous répondons au plus vite.',
-  error:
-    "Une erreur est survenue lors de l'envoi. Réessayez ou contactez-nous directement par téléphone ou WhatsApp.",
-  honeypotLabel: 'Laissez ce champ vide', // anti-spam, caché des humains
+export const booking = {
+  /** Adresse de l'API de réservation : vide = même site (/api). En local, « npm run dev » la redirige vers « npm run dev:api ». */
+  apiUrl: '',
+  title: 'Choisissez un créneau',
+  intro:
+    "Créneaux libres aujourd'hui et les 2 prochains jours. Votre demande sera confirmée ou refusée rapidement.",
+  loading: 'Chargement des créneaux…',
+  loadError:
+    'Impossible de charger les créneaux. Réessayez dans un instant ou contactez-nous par téléphone ou WhatsApp.',
+  closedDay: 'Fermé ce jour-là.',
+  blockedDay: 'Indisponible ce jour-là.',
+  slotTitles: {
+    free: 'Disponible',
+    taken: 'Déjà réservé',
+    blocked: 'Indisponible',
+    past: 'Passé',
+  },
+  myTitle: 'Mes demandes',
+  myEmpty: 'Aucune demande pour le moment.',
+  myLoggedOut: 'Connectez-vous pour voir vos demandes.',
+  historyNote: 'Votre historique est effacé automatiquement après 3 jours.',
+  status: {
+    pending: 'En attente',
+    accepted: 'Acceptée',
+    rejected: 'Refusée',
+    cancelled: 'Retirée',
+  },
+  reasonLabel: 'Motif :',
+  adminMsgLabel: 'Message du salon :',
+  clientMsgLabel: 'Votre message :',
+  withdraw: 'Retirer',
+  cancelAppointment: 'Annuler le RDV',
+  remove: 'Supprimer',
+  removeTitle: 'Supprimer de mon historique',
+  clearHistory: "Vider l'historique",
+  confirmRemove: 'Supprimer cette demande de votre historique ?',
+  confirmClear:
+    'Supprimer toutes les demandes terminées (refusées, retirées ou passées) de votre historique ?',
+  removed: 'Supprimée de votre historique.',
+  cleared: 'Historique vidé.',
+  account: {
+    intro:
+      'Un compte (téléphone + code PIN) pour réserver et retrouver vos demandes sur tous vos appareils.',
+    login: 'Se connecter / Créer un compte',
+    loggedAs: 'Connecté :',
+    logout: 'Se déconnecter',
+    title: 'Mon compte',
+    phoneLabel: 'Téléphone / WhatsApp *',
+    phonePlaceholder: 'ex : 29 064 895',
+    pinLabel: 'Code PIN (4 à 6 chiffres) *',
+    pinHint: 'Nouveau client : choisissez votre code.',
+    forgot: 'Code PIN oublié ?',
+    forgotTitle: 'Code PIN oublié',
+    forgotIntro:
+      'Indiquez le numéro de votre compte : le salon vous enverra un nouveau code PIN par WhatsApp.',
+    forgotSubmit: 'Demander un nouveau code',
+    forgotSent:
+      'Demande envoyée ! Vous recevrez votre nouveau code PIN par WhatsApp dès que possible.',
+    nameLabel: 'Nom complet (nouveau client uniquement)',
+    submit: 'Se connecter',
+    welcome: 'Bienvenue {name} ! Votre compte est créé.',
+    hello: 'Bonjour {name} !',
+    bookingFor: 'Réservation au nom de {name}',
+    expired: 'Session expirée : reconnectez-vous.',
+    pinInvalid: 'Le code PIN doit contenir 4 à 6 chiffres.',
+  },
+  form: {
+    when: '{label} à {hour}h',
+    noteLabel: 'Message (facultatif)',
+    cancel: 'Annuler',
+    submit: 'Envoyer la demande',
+    error: 'Erreur, réessayez.',
+    network: 'Connexion impossible, réessayez.',
+    sent: 'Demande envoyée ! Vous serez prévenu(e) de la réponse.',
+  },
+  cancelForm: {
+    titlePending: 'Retirer cette demande ?',
+    titleAccepted: 'Annuler ce rendez-vous accepté ?',
+    subtitle: '{label} — le créneau sera libéré.',
+    messageLabel: 'Message pour le salon (facultatif)',
+    messagePlaceholder: 'ex : empêchement, je reprendrai un autre créneau…',
+    back: 'Retour',
+    confirm: 'Confirmer',
+    done: 'Votre demande du {label} à {hour}h a bien été retirée. Le salon est prévenu.',
+    notifTitle: 'Demande retirée',
+  },
+  decision: {
+    accepted: 'Votre demande du {label} à {hour}h est ACCEPTÉE ✅',
+    rejected: 'Votre demande du {label} à {hour}h est REFUSÉE ❌',
+    notifAccepted: 'Rendez-vous accepté ✅',
+    notifRejected: 'Rendez-vous refusé ❌',
+  },
+  notifications: {
+    offer: 'Recevez une notification quand votre demande est acceptée ou refusée.',
+    enable: 'Activer',
+    enabled: 'Notifications activées 🔔',
+    denied:
+      'Notifications bloquées dans votre navigateur. Autorisez-les dans les réglages du site pour être prévenu(e).',
+    iosInstall:
+      "Sur iPhone : touchez « Partager » puis « Sur l'écran d'accueil », puis ouvrez le site depuis l'icône pour recevoir les notifications.",
+  },
 } as const;
 
 export const contactInfo = {
@@ -313,17 +358,24 @@ export const pages = {
   services: {
     title: 'Services & tarifs',
     description:
-      'Découvrez les services et tarifs de Doch Coiff : coupes, dégradés, barbe, locks, soins du visage et packs. Réservez directement par WhatsApp.',
+      'Les services et tarifs de Doch Coiff à Ksour Essef : cheveux, barbe, ou les deux. Réservez directement par WhatsApp ou via le formulaire.',
   },
   galerie: {
     title: 'Galerie',
     description:
       'Photos du salon Doch Coiff à Ksour Essef : réalisations, intérieur et façade.',
   },
+  itineraire: {
+    title: 'Itinéraire',
+    description:
+      'Comment venir chez Doch Coiff : adresse (CXCX+35 Ksour Essaf, Mahdia), carte et itinéraire Google Maps.',
+    addressLabel: 'Adresse',
+    hoursLabel: 'Horaires',
+  },
   contact: {
     title: 'Contact',
     description:
-      'Réservez votre rendez-vous chez Doch Coiff à Ksour Essef (Mahdia) : formulaire en ligne, téléphone, WhatsApp et itinéraire.',
+      'Réservez votre rendez-vous chez Doch Coiff à Ksour Essef (Mahdia) : calendrier en ligne, téléphone et WhatsApp.',
   },
   mentionsLegales: {
     title: 'Mentions légales',
@@ -364,7 +416,7 @@ export const legal = {
     {
       title: 'Données personnelles',
       content:
-        'Les informations transmises via le formulaire de contact (nom, téléphone, service, date souhaitée) servent uniquement à traiter votre demande de rendez-vous. Elles sont transmises à travers le service Web3Forms et ne sont ni cédées ni revendues à des tiers. Pour toute question, contactez-nous par téléphone ou WhatsApp.',
+        'Pour réserver, vous créez un compte avec votre nom, votre numéro de téléphone et un code PIN (enregistré sous forme chiffrée, jamais en clair). Ces informations servent uniquement à gérer vos rendez-vous ; elles sont conservées tant que le compte existe et ne sont ni cédées ni revendues à des tiers. Les demandes de rendez-vous (créneau, message éventuel) sont supprimées automatiquement après 3 jours. Pour supprimer votre compte ou pour toute question, contactez-nous par téléphone ou WhatsApp.',
     },
     {
       title: 'Cookies',

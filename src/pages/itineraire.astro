@@ -1,0 +1,68 @@
+---
+// Page Itinéraire — adresse, horaires, carte Google Maps et bouton d'itinéraire.
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import { address, contactInfo, hours, pages } from '../data/site';
+---
+
+<Base title={pages.itineraire.title} description={pages.itineraire.description}>
+  <section class="mx-auto max-w-[760px] px-6 pt-40 lg:px-10" aria-labelledby="itineraire-title">
+    <h1 id="itineraire-title" class="text-3xl leading-tight text-ivoire md:text-4xl lg:text-5xl">
+      {pages.itineraire.title}
+    </h1>
+  </section>
+
+  <section class="mx-auto max-w-[760px] px-6 pb-32 pt-10 lg:px-10" aria-label={pages.itineraire.title}>
+    <div class="grid gap-8 sm:grid-cols-2">
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-[0.25em] text-or">
+          {pages.itineraire.addressLabel}
+        </h2>
+        <p class="mt-4 flex items-start gap-3 text-base text-ivoire/85">
+          <Icon name="map-pin" class="mt-1 h-4 w-4 shrink-0 text-or" />
+          <a
+            href={address.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition-colors hover:text-or"
+          >
+            {address.full}
+          </a>
+        </p>
+      </div>
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-[0.25em] text-or">
+          {pages.itineraire.hoursLabel}
+        </h2>
+        <ul class="mt-4 space-y-2 text-base text-ivoire/85">
+          {
+            hours.map((h) => (
+              <li class="flex justify-between gap-4">
+                <span>{h.days}</span>
+                <span class:list={[h.closed && 'text-ivoire/50']}>{h.time}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10">
+      <Button href={address.itineraryUrl} class="min-h-11 w-full">
+        <Icon name="map-pin" class="h-4 w-4" />
+        {contactInfo.itinerary}
+      </Button>
+    </div>
+
+    <div class="mt-4 overflow-hidden rounded-sm border border-or/25">
+      <iframe
+        src={address.mapEmbedUrl}
+        title={contactInfo.mapTitle}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        class="block h-96 w-full grayscale-[30%]"
+      ></iframe>
+    </div>
+  </section>
+</Base>
