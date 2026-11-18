@@ -60,11 +60,11 @@ export const ui = {
 
 export const contact = {
   /** Numéro affiché à l'écran */
-  phoneDisplay: '+216 29 064 895',
+  phoneDisplay: '+216 99 948 676',
   /** Numéro international sans "+" ni espaces (liens tel: et wa.me) */
-  phoneIntl: '21629064895',
+  phoneIntl: '21699948676',
   /** WhatsApp : format international sans "+" */
-  whatsapp: '21629064895',
+  whatsapp: '21699948676',
   /** Message pré-rempli du bouton WhatsApp flottant */
   whatsappMessage: 'Bonjour, je souhaite prendre rendez-vous chez Doch Coiff.',
 } as const;
@@ -236,7 +236,7 @@ export const booking = {
     logout: 'Se déconnecter',
     title: 'Mon compte',
     phoneLabel: 'Téléphone / WhatsApp *',
-    phonePlaceholder: 'ex : 29 064 895',
+    phonePlaceholder: 'ex : 22 123 456',
     pinLabel: 'Code PIN (4 à 6 chiffres) *',
     pinHint: 'Nouveau client : choisissez votre code.',
     forgot: 'Code PIN oublié ?',
@@ -401,7 +401,7 @@ export const legal = {
       title: 'Éditeur du site',
       // ⚠️ À REMPLACER
       content:
-        'Ce site est édité par Ahmed Dochmen, exploitant du salon Doch Coiff, Ksour Essef, Mahdia, Tunisie. Téléphone : +216 29 064 895.',
+        'Ce site est édité par Ahmed Dochmen, exploitant du salon Doch Coiff, Ksour Essef, Mahdia, Tunisie. Téléphone : +216 99 948 676.',
     },
     {
       title: 'Hébergement',
