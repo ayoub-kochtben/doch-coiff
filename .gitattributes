@@ -1,0 +1,6 @@
+# Fichiers binaires : jamais de conversion de fins de ligne
+*.pdf binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
