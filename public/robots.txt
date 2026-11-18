@@ -1,6 +1,8 @@
 # Autoriser tous les robots
 User-agent: *
 Allow: /
+Disallow: /dochadmin
+Disallow: /api/
 
 # Sitemap (URL à ajuster si le domaine change — voir astro.config.mjs)
-Sitemap: https://doch-coiff.example.com/sitemap-index.xml
+Sitemap: https://doch-coiff.vercel.app/sitemap-index.xml

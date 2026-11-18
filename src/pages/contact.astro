@@ -1,146 +1,22 @@
 ---
-// Page Contact — formulaire de réservation (Web3Forms) + WhatsApp / Appeler / itinéraire & carte.
+// Page Contact — WhatsApp / Appeler, puis calendrier de réservation (API de l'application « rdv » sur Vercel).
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
-import {
-  contactForm,
-  contactInfo,
-  contact,
-  address,
-  services,
-  currency,
-  whatsappUrl,
-  pages,
-} from '../data/site';
-
-const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+import BookingCalendar from '../components/BookingCalendar.astro';
+import { contactInfo, contact, whatsappUrl, pages } from '../data/site';
 ---
 
 <Base title={pages.contact.title} description={pages.contact.description}>
-  <section class="mx-auto max-w-[760px] px-6 pt-40 lg:px-10" aria-labelledby="contact-title">
+  <section class="mx-auto max-w-6xl px-6 pt-40 lg:px-10" aria-labelledby="contact-title">
     <h1 id="contact-title" class="text-3xl leading-tight text-ivoire md:text-4xl lg:text-5xl">
       {pages.contact.title}
     </h1>
   </section>
 
-  <section class="mx-auto max-w-[760px] px-6 pb-32 pt-10 lg:px-10" aria-label="Réservation">
-    <form
-      id="booking-form"
-      novalidate
-      class="space-y-6"
-      data-success={contactForm.success}
-      data-error={contactForm.error}
-      data-sending={contactForm.sending}
-    >
-      <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
-      <input type="hidden" name="subject" value="Nouvelle demande de rendez-vous — Doch Coiff" />
-      <input type="hidden" name="from_name" value="Site Doch Coiff" />
-
-      <!-- Honeypot anti-spam : caché des humains, rempli par les robots -->
-      <div class="hidden" aria-hidden="true">
-        <label for="botcheck">{contactForm.honeypotLabel}</label>
-        <input type="text" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
-      </div>
-
-      <div>
-        <label for="name" class="mb-2 block text-sm font-medium text-ivoire/85">
-          {contactForm.nameLabel}
-        </label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          required
-          autocomplete="name"
-          placeholder={contactForm.namePlaceholder}
-          class="w-full rounded-sm border border-or/25 bg-noir px-4 py-3 text-base text-ivoire placeholder:text-ivoire/35 focus:border-or"
-        />
-      </div>
-
-      <div>
-        <label for="phone" class="mb-2 block text-sm font-medium text-ivoire/85">
-          {contactForm.phoneLabel}
-        </label>
-        <input
-          type="tel"
-          id="phone"
-          name="phone"
-          required
-          autocomplete="tel"
-          inputmode="tel"
-          pattern="^[+0-9][0-9 ()\-.]{7,}$"
-          placeholder={contactForm.phonePlaceholder}
-          class="w-full rounded-sm border border-or/25 bg-noir px-4 py-3 text-base text-ivoire placeholder:text-ivoire/35 focus:border-or"
-        />
-      </div>
-
-      <div>
-        <label for="service" class="mb-2 block text-sm font-medium text-ivoire/85">
-          {contactForm.serviceLabel}
-        </label>
-        <select
-          id="service"
-          name="service"
-          required
-          class="w-full rounded-sm border border-or/25 bg-noir px-4 py-3 text-base text-ivoire focus:border-or"
-        >
-          <option value="" disabled selected>{contactForm.servicePlaceholder}</option>
-          {
-            services.map((s) => (
-              <option value={`${s.name} (${s.price} ${currency})`}>
-                {s.name} — {s.price} {currency}
-              </option>
-            ))
-          }
-        </select>
-      </div>
-
-      <div>
-        <label for="date" class="mb-2 block text-sm font-medium text-ivoire/85">
-          {contactForm.dateLabel}
-        </label>
-        <input
-          type="date"
-          id="date"
-          name="date"
-          required
-          class="w-full rounded-sm border border-or/25 bg-noir px-4 py-3 text-base text-ivoire focus:border-or"
-        />
-      </div>
-
-      <div>
-        <label for="message" class="mb-2 block text-sm font-medium text-ivoire/85">
-          {contactForm.messageLabel}
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          rows="5"
-          placeholder={contactForm.messagePlaceholder}
-          class="w-full rounded-sm border border-or/25 bg-noir px-4 py-3 text-base text-ivoire placeholder:text-ivoire/35 focus:border-or"></textarea>
-      </div>
-
-      <!-- Région d'états accessible -->
-      <p
-        id="form-status"
-        role="status"
-        aria-live="polite"
-        class="min-h-6 text-sm"
-      >
-      </p>
-
-      <button
-        type="submit"
-        id="form-submit"
-        class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-sm bg-or px-7 py-3.5 text-sm font-semibold uppercase tracking-widest text-noir transition-colors duration-300 hover:bg-ivoire disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {contactForm.submit}
-      </button>
-    </form>
-
+  <section class="mx-auto max-w-6xl px-6 pb-32 pt-10 lg:px-10" aria-label="Réservation">
     <!-- WhatsApp / Appeler -->
-    <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Button href={whatsappUrl} class="min-h-11">
         <Icon name="whatsapp" class="h-4 w-4" />
         {contactInfo.whatsapp}
@@ -151,75 +27,9 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
       </Button>
     </div>
 
-    <!-- Itinéraire -->
-    <div class="mt-4">
-      <Button href={address.itineraryUrl} variant="outline" class="min-h-11 w-full">
-        <Icon name="map-pin" class="h-4 w-4" />
-        {contactInfo.itinerary}
-      </Button>
-    </div>
-
-    <!-- Carte Google Maps -->
-    <div class="mt-4 overflow-hidden rounded-sm border border-or/25">
-      <iframe
-        src={address.mapEmbedUrl}
-        title={contactInfo.mapTitle}
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        class="block h-72 w-full grayscale-[30%]"
-      ></iframe>
+    <!-- Calendrier de réservation -->
+    <div class="mt-14">
+      <BookingCalendar />
     </div>
   </section>
 </Base>
-
-<script>
-  // ----- Formulaire : envoi Web3Forms en fetch, états accessibles -----
-  const form = document.getElementById('booking-form') as HTMLFormElement;
-  const status = document.getElementById('form-status')!;
-  const submitBtn = document.getElementById('form-submit') as HTMLButtonElement;
-  const SUBMIT_TEXT = submitBtn.textContent ?? '';
-  const success = form.dataset.success ?? '';
-  const error = form.dataset.error ?? '';
-  const sending = form.dataset.sending ?? '';
-
-  function setStatus(message: string, kind: 'success' | 'error' | 'info') {
-    status.textContent = message;
-    status.classList.toggle('text-or', kind === 'success');
-    status.classList.toggle('text-red-400', kind === 'error');
-    status.classList.toggle('text-ivoire/60', kind === 'info');
-  }
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    // Honeypot rempli → on ignore silencieusement
-    if ((form.elements.namedItem('botcheck') as HTMLInputElement)?.value) return;
-
-    // Validation HTML5
-    if (!form.reportValidity()) return;
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = sending;
-    setStatus(sending, 'info');
-
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: new FormData(form),
-      });
-      const result = await response.json();
-
-      if (response.ok && result.success) {
-        setStatus(success, 'success');
-        form.reset();
-      } else {
-        setStatus(error, 'error');
-      }
-    } catch {
-      setStatus(error, 'error');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = SUBMIT_TEXT;
-    }
-  });
-</script>
