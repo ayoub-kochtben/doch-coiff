@@ -1,70 +1,70 @@
 # Doch Coiff
 
-Site vitrine et réservation en ligne de **Doch Coiff**, salon de coiffure pour hommes à Ksour Essef (Mahdia, Tunisie).
+Showcase website and online booking for **Doch Coiff**, a men's barber shop in Ksour Essef (Mahdia, Tunisia).
 
-En ligne : <https://doch-coiff.vercel.app>
+Live: <https://doch-coiff.vercel.app>
 
-## Fonctionnalités
+## Features
 
-- **Site vitrine** : accueil, services, galerie, contact, itinéraire, mentions légales.
-- **Réservation en ligne** : créneaux d'une heure de 9h à 22h, sur aujourd'hui + 2 jours, fermé le lundi.
-- **Comptes clients** : numéro de téléphone + code PIN (4 à 6 chiffres), 3 demandes en cours maximum par client.
-- **Espace admin** : accepter / refuser une demande, bloquer un jour ou une heure, gérer les comptes clients (nouveau PIN envoyé par WhatsApp).
-- **Notifications** : Web Push pour l'admin et les clients, e-mail à l'admin (SMTP, optionnel), liens WhatsApp préremplis.
-- Les demandes sont supprimées automatiquement après 3 jours.
+- **Showcase site**: home, services, gallery, contact, directions, legal notice.
+- **Online booking**: one-hour slots from 9am to 10pm, today + 2 days, closed on Mondays.
+- **Customer accounts**: phone number + PIN code (4 to 6 digits), up to 3 pending requests per customer.
+- **Admin area**: accept / decline a request, block a day or an hour, manage customer accounts (new PIN sent via WhatsApp).
+- **Notifications**: Web Push for the admin and customers, email to the admin (SMTP, optional), pre-filled WhatsApp links.
+- Requests are automatically deleted after 3 days.
 
 ## Stack
 
-- [Astro](https://astro.build) + Tailwind CSS (site statique)
-- API Express (`server/app.js`), déployée comme fonction Vercel (`api/index.js`)
-- Stockage : Upstash Redis en production, fichier `server/data.json` en local
+- [Astro](https://astro.build) + Tailwind CSS (static site)
+- Express API (`server/app.js`), deployed as a Vercel function (`api/index.js`)
+- Storage: Upstash Redis in production, `server/data.json` file locally
 - `web-push`, `nodemailer`, `sharp`
 
 ## Structure
 
 ```
-api/          Point d'entrée de la fonction Vercel
-server/       API Express (app.js) et serveur local (local.js)
+api/          Vercel function entry point
+server/       Express API (app.js) and local server (local.js)
 src/
-  pages/      Pages du site
-  components/ Composants Astro
-  layouts/    Gabarits de page
-  data/       Contenu centralisé du site (site.ts)
-  styles/     Styles globaux
-public/       Fichiers statiques
-scripts/      Génération de l'image Open Graph
-docs/         Cahier des charges, affiche
+  pages/      Site pages
+  components/ Astro components
+  layouts/    Page layouts
+  data/       Centralized site content (site.ts)
+  styles/     Global styles
+public/       Static files
+scripts/      Open Graph image generation
+docs/         Specifications, poster
 logo/         Logos
 ```
 
-## Démarrage en local
+## Run locally
 
 ```bash
 npm install
-npm run dev        # site Astro
-npm run dev:api    # API de réservation (port 3000)
+npm run dev        # Astro site
+npm run dev:api    # booking API (port 3000)
 ```
 
-Autres commandes : `npm run build` (sortie dans `dist/`), `npm run preview`.
+Other commands: `npm run build` (output in `dist/`), `npm run preview`.
 
-## Variables d'environnement
+## Environment variables
 
-Copier `.env.example` en `.env` pour le site. Pour l'API :
+Copy `.env.example` to `.env` for the site. For the API:
 
-| Variable | Rôle |
+| Variable | Purpose |
 | --- | --- |
-| `ADMIN_PASSWORD` | Mot de passe de l'espace admin (**à changer**) |
-| `SECRET` | Clé de signature des sessions (sinon dérivée du mot de passe) |
-| `PUBLIC_URL` | URL publique du site |
-| `TIMEZONE` | Fuseau horaire des créneaux |
-| `DEFAULT_COUNTRY_CODE` | Indicatif par défaut des numéros (ex. `216`) |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Stockage Redis (ou `KV_REST_API_URL` / `KV_REST_API_TOKEN`) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `ADMIN_EMAIL` | E-mails à l'admin (optionnel) |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push (générées automatiquement si absentes) |
-| `PUBLIC_WEB3FORMS_KEY` | Formulaire de contact (Web3Forms) |
+| `ADMIN_PASSWORD` | Admin area password (**change it**) |
+| `SECRET` | Session signing key (otherwise derived from the password) |
+| `PUBLIC_URL` | Public URL of the site |
+| `TIMEZONE` | Time zone of the slots |
+| `DEFAULT_COUNTRY_CODE` | Default phone country code (e.g. `216`) |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Redis storage (or `KV_REST_API_URL` / `KV_REST_API_TOKEN`) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `ADMIN_EMAIL` | Emails to the admin (optional) |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push (generated automatically if missing) |
+| `PUBLIC_WEB3FORMS_KEY` | Contact form (Web3Forms) |
 
-Les règles métier (horaires, jours fermés, durée de conservation) se modifient en haut de `server/app.js`.
+Business rules (opening hours, closed days, retention period) are set at the top of `server/app.js`.
 
-## Déploiement
+## Deployment
 
-Déployé sur **Vercel** (framework Astro, `npm run build`, sortie `dist`). Ajouter une base Upstash Redis et les variables ci-dessus dans le projet Vercel.
+Deployed on **Vercel** (Astro framework, `npm run build`, output `dist`). Add an Upstash Redis database and the variables above to the Vercel project.
